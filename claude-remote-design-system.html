@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remote Claude (VS Code edition) — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,1,0" rel="stylesheet">
+<style>
+ :root, [data-theme="dark"] {
+ /* Surfaces */
+ --surface-0: #06080C;
+ --surface-1: #0E121A;
+ --surface-2: #161B26;
+ --surface-3: #1F2632;
+ --surface-4: #2A3240;
+ --surface-5: #374152;
+ /* Text */
+ --text-primary: #F2F4F7;
+ --text-secondary: #B8BFCC;
+ --text-muted: #7A8497;
+ --text-disabled: #4A5263;
+ --text-on-accent: #0E121A;
+ --text-on-success: #0E121A;
+ --text-on-danger: #FFFFFF;
+ /* Accent */
+ --accent-100: #FFECCC;
+ --accent-300: #FFC866;
+ --accent-500: #FF9900;
+ --accent-700: #CC7700;
+ /* Semantic */
+ --success-100: #064E3B;
+ --success-500: #10B981;
+ --danger-100: #7F1D1D;
+ --danger-500: #EF4444;
+ --warning-500: #F59E0B;
+ --info-500: #3B82F6;
+ /* Status */
+ --status-idle: var(--text-muted);
+ --status-thinking: #D4A853;
+ --status-awaiting: var(--accent-500);
+ --status-running: var(--success-500);
+ /* Border */
+ --border-default: #2A3240;
+ --border-strong: #374152;
+ --border-subtle: #1F2632;
+ --divider: #161B26;
+ /* Page bg (dark) */
+ --page-bg: var(--surface-0);
+ /* Approval card elevation (dark = glow) */
+ --approval-shadow: 0 0 24px rgba(255, 153, 0, 0.18);
+ --approval-bg: var(--surface-3);
+ --approval-border: var(--border-strong);
+ }
+
+ [data-theme="light"] {
+ --surface-0: #FFFFFF;
+ --surface-1: #F8F9FB;
+ --surface-2: #F1F3F7;
+ --surface-3: #E7EAF0;
+ --surface-4: #D8DCE4;
+ --surface-5: #C4CAD3;
+ --text-primary: #0E121A;
+ --text-secondary: #37475A;
+ --text-muted: #5A6478;
+ --text-disabled: #96A0B0;
+ --text-on-accent: #0E121A;
+ --text-on-success: #FFFFFF;
+ --text-on-danger: #FFFFFF;
+ --accent-500: #FF9900;
+ --success-500: #047857;
+ --danger-500: #B91C1C;
+ --warning-500: #B45309;
+ --info-500: #1D4ED8;
+ --status-thinking: #B8943D;
+ --border-default: #D8DCE4;
+ --border-strong: #96A0B0;
+ --border-subtle: #E7EAF0;
+ --divider: #F1F3F7;
+ --page-bg: #FAFAF9;
+ /* Approval card elevation (light = drop shadow, no glow) */
+ --approval-shadow: 0 8px 24px rgba(15, 18, 26, 0.12);
+ --approval-bg: #FFFFFF;
+ --approval-border: #D8DCE4;
+ }
+
+ [data-theme="glass"] {
+ /* Liquid Glass uses Dark palette + glass overrides */
+ --surface-0: transparent;
+ --surface-1: rgba(15, 18, 26, 0.45);
+ --surface-2: rgba(15, 18, 26, 0.55);
+ --surface-3: rgba(15, 18, 26, 0.68);
+ --text-primary: #FFFFFF;
+ --text-secondary: rgba(255, 255, 255, 0.92);
+ --text-muted: rgba(255, 255, 255, 0.78);
+ --border-default: rgba(255, 255, 255, 0.18);
+ --border-strong: rgba(255, 255, 255, 0.28);
+ --border-subtle: rgba(255, 255, 255, 0.08);
+ --page-bg:
+ radial-gradient(at 20% 10%, #FF7E5F 0%, transparent 50%),
+ radial-gradient(at 80% 20%, #6C5CE7 0%, transparent 55%),
+ radial-gradient(at 30% 80%, #00CEC9 0%, transparent 50%),
+ radial-gradient(at 90% 90%, #FF9F43 0%, transparent 55%),
+ linear-gradient(180deg, #0E121A 0%, #1F2632 100%);
+ /* Glass primitives */
+ --glass-frost-medium: blur(32px) saturate(180%);
+ --glass-card-frost: rgba(15, 18, 26, 0.55);
+ --glass-card-strong: rgba(15, 18, 26, 0.68);
+ --glass-chrome-frost: rgba(15, 18, 26, 0.45);
+ --glass-tint-ink: rgba(15, 18, 26, 0.72);
+ --glass-tint-clear: rgba(255, 255, 255, 0.14);
+ --glass-edge-light:
+ inset 0 1px 0 rgba(255, 255, 255, 0.55),
+ inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+ --glass-edge-strong:
+ inset 0 1.5px 0 rgba(255, 255, 255, 0.7),
+ inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+ --glass-depth-md: 0 1px 2px rgba(0, 0, 0, 0.12), 0 12px 32px rgba(0, 0, 0, 0.22);
+ --glass-depth-lg: 0 2px 4px rgba(0, 0, 0, 0.14), 0 24px 56px rgba(0, 0, 0, 0.30);
+ --approval-shadow: var(--glass-depth-lg);
+ --approval-bg: var(--glass-card-strong);
+ --approval-border: var(--border-strong);
+ }
+
+ /* Universal */
+ *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+ body {
+ font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+ background: var(--page-bg);
+ color: var(--text-primary);
+ min-height: 100vh;
+ transition: background 0.2s, color 0.2s;
+ line-height: 1.5;
+ }
+
+.mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+
+ /* ─── MUI Material Symbols ─── */
+.material-symbols-outlined {
+ font-family: 'Material Symbols Outlined';
+ font-weight: normal;
+ font-style: normal;
+ font-size: 20px;
+ line-height: 1;
+ letter-spacing: normal;
+ text-transform: none;
+ display: inline-block;
+ white-space: nowrap;
+ word-wrap: normal;
+ direction: ltr;
+ -webkit-font-feature-settings: 'liga';
+ -webkit-font-smoothing: antialiased;
+ font-variation-settings: 'FILL' 0, 'wght' 400, 'opsz' 24;
+ vertical-align: middle;
+ }
+.material-symbols-outlined.filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'opsz' 24; }
+.material-symbols-outlined.size-16 { font-size: 16px; }
+.material-symbols-outlined.size-20 { font-size: 20px; }
+.material-symbols-outlined.size-24 { font-size: 24px; }
+.material-symbols-outlined.size-32 { font-size: 32px; }
+.icon-success { color: var(--success-500); }
+.icon-danger { color: var(--danger-500); }
+.icon-accent { color: var(--accent-500); }
+.icon-muted { color: var(--text-muted); }
+
+ /* ─── HEADER ─── */
+.topbar {
+ position: sticky;
+ top: 0;
+ z-index: 100;
+ padding: 16px 32px;
+ background: var(--surface-1);
+ border-bottom: 1px solid var(--border-subtle);
+ display: flex;
+ align-items: center;
+ gap: 24px;
+ }
+ [data-theme="glass"].topbar {
+ background: var(--glass-chrome-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.topbar h1 {
+ font-size: 18px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ }
+.topbar h1.accent { color: var(--accent-500); }
+.topbar.sub {
+ font-size: 13px;
+ color: var(--text-muted);
+ flex: 1;
+ }
+
+.theme-switcher {
+ display: inline-flex;
+ background: var(--surface-2);
+ border: 1px solid var(--border-default);
+ border-radius: 9999px;
+ padding: 4px;
+ gap: 2px;
+ }
+.theme-switcher button {
+ background: transparent;
+ border: 0;
+ color: var(--text-secondary);
+ font-family: inherit;
+ font-size: 12px;
+ font-weight: 500;
+ padding: 6px 14px;
+ border-radius: 9999px;
+ cursor: pointer;
+ transition: all 0.15s;
+ }
+.theme-switcher button.active {
+ background: var(--accent-500);
+ color: var(--text-on-accent);
+ font-weight: 600;
+ }
+.theme-switcher button:not(.active):hover {
+ color: var(--text-primary);
+ }
+
+ /* ─── PAGE ─── */
+ main {
+ max-width: 1200px;
+ margin: 0 auto;
+ padding: 40px 32px 80px;
+ }
+
+ section { margin-bottom: 56px; }
+
+.section-head {
+ margin-bottom: 24px;
+ }
+.section-num {
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 12px;
+ color: var(--accent-500);
+ letter-spacing: 0.08em;
+ text-transform: uppercase;
+ font-weight: 500;
+ }
+.section-title {
+ font-size: 24px;
+ font-weight: 600;
+ margin-top: 4px;
+ letter-spacing: -0.01em;
+ }
+.section-desc {
+ margin-top: 8px;
+ color: var(--text-secondary);
+ font-size: 14px;
+ max-width: 720px;
+ }
+
+ /* ─── SWATCH GRID ─── */
+.swatch-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+ gap: 12px;
+ }
+.swatch {
+ background: var(--surface-1);
+ border: 1px solid var(--border-default);
+ border-radius: 8px;
+ overflow: hidden;
+ transition: transform 0.12s ease;
+ }
+ [data-theme="glass"].swatch {
+ background: var(--glass-card-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.swatch:hover { transform: translateY(-1px); }
+.swatch-color {
+ height: 80px;
+ width: 100%;
+ }
+.swatch-meta {
+ padding: 12px;
+ }
+.swatch-name {
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 12px;
+ color: var(--text-primary);
+ font-weight: 500;
+ }
+.swatch-hex {
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 11px;
+ color: var(--text-muted);
+ margin-top: 2px;
+ }
+.swatch-usage {
+ font-size: 11px;
+ color: var(--text-secondary);
+ margin-top: 6px;
+ line-height: 1.4;
+ }
+
+ /* ─── TYPE SAMPLES ─── */
+.type-samples {
+ background: var(--surface-1);
+ border: 1px solid var(--border-default);
+ border-radius: 8px;
+ padding: 24px;
+ }
+ [data-theme="glass"].type-samples {
+ background: var(--glass-card-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.type-row {
+ display: grid;
+ grid-template-columns: 200px 1fr;
+ gap: 24px;
+ padding: 16px 0;
+ border-bottom: 1px solid var(--border-subtle);
+ align-items: baseline;
+ }
+.type-row:last-child { border-bottom: 0; }
+.type-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); }
+.type-meta b { color: var(--text-primary); font-weight: 500; display: block; }
+.type-display { font-size: 28px; font-weight: 600; line-height: 36px; letter-spacing: -0.01em; }
+.type-h1 { font-size: 22px; font-weight: 600; line-height: 30px; }
+.type-h2 { font-size: 18px; font-weight: 600; line-height: 26px; }
+.type-body { font-size: 16px; font-weight: 400; line-height: 24px; }
+.type-body-strong { font-size: 16px; font-weight: 600; line-height: 24px; }
+.type-caption { font-size: 14px; font-weight: 400; line-height: 20px; color: var(--text-secondary); }
+.type-micro { font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted); }
+.type-mono-body { font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 22px; }
+.type-mono-caption { font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 18px; color: var(--text-muted); }
+
+ /* ─── SPACING ─── */
+.spacing-grid {
+ display: flex;
+ flex-direction: column;
+ gap: 12px;
+ }
+.spacing-row {
+ display: grid;
+ grid-template-columns: 100px 1fr 100px;
+ gap: 16px;
+ align-items: center;
+ }
+.spacing-row.label { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-primary); }
+.spacing-row.bar { height: 16px; background: var(--accent-500); border-radius: 2px; }
+.spacing-row.px { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-muted); text-align: right; }
+
+ /* ─── RADIUS ─── */
+.radius-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+ gap: 16px;
+ }
+.radius-card {
+ background: var(--surface-2);
+ border: 1px solid var(--border-default);
+ padding: 24px 16px;
+ text-align: center;
+ }
+.radius-card.name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 8px; }
+.radius-card.value { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text-primary); font-weight: 500; }
+.radius-card.sm { border-radius: 4px; }
+.radius-card.md { border-radius: 8px; }
+.radius-card.lg { border-radius: 16px; }
+.radius-card.xl { border-radius: 24px; }
+.radius-card.full { border-radius: 9999px; }
+
+ /* ─── COMPONENT SHOWCASE ─── */
+.showcase {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 20px;
+ }
+ @media (max-width: 720px) {.showcase { grid-template-columns: 1fr; } }
+.demo-card {
+ background: var(--surface-1);
+ border: 1px solid var(--border-default);
+ border-radius: 8px;
+ padding: 24px;
+ }
+ [data-theme="glass"].demo-card {
+ background: var(--glass-card-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.demo-card h4 {
+ font-size: 13px;
+ text-transform: uppercase;
+ letter-spacing: 0.06em;
+ color: var(--text-muted);
+ margin-bottom: 16px;
+ }
+
+ /* Status dots */
+.status-row {
+ display: flex;
+ gap: 24px;
+ flex-wrap: wrap;
+ }
+.status-item {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ font-size: 13px;
+ color: var(--text-secondary);
+ }
+.status-dot {
+ width: 10px;
+ height: 10px;
+ border-radius: 9999px;
+ }
+.status-dot.idle { background: var(--status-idle); }
+.status-dot.thinking {
+ background: var(--status-thinking);
+ animation: pulse 1.2s ease-in-out infinite;
+ }
+.status-dot.awaiting { background: var(--status-awaiting); }
+.status-dot.running { background: var(--status-running); }
+ @keyframes pulse {
+ 0%, 100% { transform: scale(1); opacity: 1; }
+ 50% { transform: scale(1.3); opacity: 0.65; }
+ }
+
+ /* Risk pills */
+.risk-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+ font-size: 11px;
+ font-weight: 700;
+ text-transform: uppercase;
+ letter-spacing: 0.05em;
+ padding: 4px 10px;
+ border-radius: 9999px;
+ }
+.pill.low { background: var(--success-500); color: var(--text-on-success); }
+.pill.med { background: var(--accent-500); color: var(--text-on-accent); }
+.pill.high { background: var(--danger-500); color: var(--text-on-danger); }
+
+ /* ─── PHONE FRAME ─── */
+.phone-frame-row {
+ display: flex;
+ justify-content: center;
+ padding: 48px 0;
+ }
+.phone-frame {
+ width: 360px;
+ height: 720px;
+ background: var(--surface-0);
+ border: 8px solid #1A1A1F;
+ border-radius: 44px;
+ box-shadow: 0 24px 56px rgba(0, 0, 0, 0.4);
+ overflow: hidden;
+ position: relative;
+ display: flex;
+ flex-direction: column;
+ }
+ [data-theme="glass"].phone-frame {
+ background: var(--page-bg);
+ }
+.phone-frame::before {
+ content: '';
+ position: absolute;
+ top: 0;
+ left: 50%;
+ transform: translateX(-50%);
+ width: 110px;
+ height: 26px;
+ background: #0A0A0F;
+ border-radius: 0 0 16px 16px;
+ z-index: 10;
+ }
+
+.phone-statusbar {
+ height: 64px;
+ padding: 32px 16px 0;
+ background: var(--surface-1);
+ border-bottom: 1px solid var(--border-subtle);
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ font-size: 12px;
+ color: var(--text-secondary);
+ }
+ [data-theme="glass"].phone-statusbar {
+ background: var(--glass-chrome-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.phone-statusbar.project { color: var(--text-primary); font-weight: 600; flex: 1; }
+.phone-statusbar.badge {
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 10px;
+ color: var(--text-muted);
+ padding: 2px 6px;
+ background: var(--surface-2);
+ border-radius: 4px;
+ }
+
+.phone-body {
+ flex: 1;
+ overflow: hidden;
+ padding: 16px;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ gap: 16px;
+ position: relative;
+ }
+
+.phone-tabbar {
+ height: 56px;
+ background: var(--surface-1);
+ border-top: 1px solid var(--border-subtle);
+ display: grid;
+ grid-template-columns: repeat(4, 1fr);
+ align-items: center;
+ text-align: center;
+ }
+ [data-theme="glass"].phone-tabbar {
+ background: var(--glass-chrome-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.phone-tabbar.tab {
+ font-size: 11px;
+ color: var(--text-muted);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 2px;
+ }
+.phone-tabbar.tab.active { color: var(--accent-500); font-weight: 600; }
+.phone-tabbar.tab.material-symbols-outlined { font-size: 22px; }
+
+ /* ApprovalCard sample */
+.approval-card {
+ background: var(--approval-bg);
+ border: 3px solid var(--approval-border);
+ border-radius: 16px;
+ padding: 20px;
+ box-shadow: var(--approval-shadow);
+ position: relative;
+ }
+ [data-theme="glass"].approval-card {
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-strong), var(--approval-shadow);
+ }
+.approval-timer {
+ height: 3px;
+ background: var(--surface-4);
+ border-radius: 9999px;
+ overflow: hidden;
+ margin-bottom: 16px;
+ }
+.approval-timer-bar {
+ height: 100%;
+ width: 62%;
+ background: var(--accent-500);
+ border-radius: 9999px;
+ }
+.approval-tool {
+ font-size: 24px;
+ font-weight: 600;
+ letter-spacing: -0.01em;
+ margin: 8px 0 12px;
+ }
+.approval-params {
+ background: rgba(239, 68, 68, 0.1);
+ border: 1px solid rgba(239, 68, 68, 0.25);
+ border-radius: 8px;
+ padding: 10px 12px;
+ margin-bottom: 16px;
+ font-family: 'JetBrains Mono', monospace;
+ font-size: 12px;
+ color: var(--text-primary);
+ overflow-x: auto;
+ }
+.approval-buttons {
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ gap: 10px;
+ }
+.approval-buttons button {
+ border: 0;
+ border-radius: 8px;
+ padding: 14px 0;
+ font-family: inherit;
+ font-size: 14px;
+ font-weight: 600;
+ cursor: pointer;
+ }
+.approval-buttons.deny { background: var(--danger-500); color: var(--text-on-danger); }
+.approval-buttons.approve { background: var(--success-500); color: var(--text-on-success); }
+
+ /* Message bubbles */
+.bubble {
+ background: var(--surface-2);
+ padding: 10px 14px;
+ border-radius: 16px;
+ font-size: 14px;
+ max-width: 80%;
+ line-height: 1.5;
+ }
+.bubble.user {
+ background: var(--surface-3);
+ align-self: flex-end;
+ }
+.bubble.streaming::after {
+ content: '●';
+ color: var(--status-thinking);
+ animation: pulse 1.2s ease-in-out infinite;
+ margin-left: 4px;
+ }
+
+ /* Footnote */
+.footnote {
+ margin-top: 40px;
+ padding: 20px 24px;
+ background: var(--surface-1);
+ border-left: 3px solid var(--accent-500);
+ border-radius: 4px;
+ font-size: 13px;
+ color: var(--text-secondary);
+ }
+ [data-theme="glass"].footnote {
+ background: var(--glass-card-frost);
+ backdrop-filter: var(--glass-frost-medium);
+ -webkit-backdrop-filter: var(--glass-frost-medium);
+ box-shadow: var(--glass-edge-light);
+ }
+.footnote b { color: var(--text-primary); }
+.footnote code {
+ font-family: 'JetBrains Mono', monospace;
+ background: var(--surface-2);
+ padding: 1px 5px;
+ border-radius: 3px;
+ font-size: 12px;
+ }
+
+ /* Reduced motion */
+ @media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after {
+ animation-duration: 0s !important;
+ transition-duration: 0s !important;
+ }
+ }
+
+ /* Reduced transparency — flatten glass */
+ @media (prefers-reduced-transparency: reduce) {
+ [data-theme="glass"].swatch,
+ [data-theme="glass"].type-samples,
+ [data-theme="glass"].demo-card,
+ [data-theme="glass"].approval-card,
+ [data-theme="glass"].phone-statusbar,
+ [data-theme="glass"].phone-tabbar,
+ [data-theme="glass"].topbar {
+ backdrop-filter: none !important;
+ -webkit-backdrop-filter: none !important;
+ background: rgba(15, 18, 26, 0.92) !important;
+ }
+ }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <h1>Claude Remote <span class="accent">·</span> Design System</h1>
+ <span class="sub">v1.0 · 3 themes · 14 components · adapted from Feeders/design-system-spec.md v1.2.2</span>
+ <div class="theme-switcher" role="group" aria-label="Theme">
+ <button data-set="dark" class="active">Dark</button>
+ <button data-set="light">Light</button>
+ <button data-set="glass">Liquid Glass</button>
+ </div>
+</header>
+
+<main>
+
+ <!-- ─── §1.1 Colors ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§1.1 — Tokens</div>
+ <h2 class="section-title">Color system</h2>
+ <p class="section-desc">Tokens swap based on theme. Each swatch shows its computed value in the currently-active theme — try the switcher in the header.</p>
+ </div>
+
+ <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;color:var(--text-secondary);">Surfaces</h3>
+ <div class="swatch-grid" id="surfaces"></div>
+
+ <h3 style="font-size:14px;font-weight:600;margin:24px 0 12px;color:var(--text-secondary);">Text</h3>
+ <div class="swatch-grid" id="text-tokens"></div>
+
+ <h3 style="font-size:14px;font-weight:600;margin:24px 0 12px;color:var(--text-secondary);">Accent — Signal Orange</h3>
+ <div class="swatch-grid" id="accent-tokens"></div>
+
+ <h3 style="font-size:14px;font-weight:600;margin:24px 0 12px;color:var(--text-secondary);">Semantic</h3>
+ <div class="swatch-grid" id="semantic-tokens"></div>
+
+ <h3 style="font-size:14px;font-weight:600;margin:24px 0 12px;color:var(--text-secondary);">Status indicators (the 4 session states)</h3>
+ <div class="demo-card">
+ <div class="status-row">
+ <span class="status-item"><span class="status-dot idle"></span>Idle</span>
+ <span class="status-item"><span class="status-dot thinking"></span>Thinking</span>
+ <span class="status-item"><span class="status-dot awaiting"></span>Awaiting approval</span>
+ <span class="status-item"><span class="status-dot running"></span>Running tool</span>
+ </div>
+ </div>
+
+ <h3 style="font-size:14px;font-weight:600;margin:24px 0 12px;color:var(--text-secondary);">Risk pills (Approval card §3.6)</h3>
+ <div class="demo-card">
+ <div class="risk-row">
+ <span class="pill low">Low risk</span>
+ <span class="pill med">Medium risk</span>
+ <span class="pill high">High risk</span>
+ </div>
+ <p style="font-size:12px;color:var(--text-muted);margin-top:12px;">Low = read-only (Glob/Grep/Read). Medium = write ops. High = bash / shell.</p>
+ </div>
+ </section>
+
+ <!-- ─── §1.2 Typography ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§1.2 — Tokens</div>
+ <h2 class="section-title">Typography</h2>
+ <p class="section-desc">Inter for UI · JetBrains Mono for tool params, commands, file content. Major Second scale (1.125) anchored at 16px base.</p>
+ </div>
+ <div class="type-samples">
+ <div class="type-row">
+ <div class="type-meta"><b>type-display</b>28px / 36px · 600</div>
+ <div class="type-display">Bash</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-h1</b>22px / 30px · 600</div>
+ <div class="type-h1">Projects</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-h2</b>18px / 26px · 600</div>
+ <div class="type-h2">Recent</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-body</b>16px / 24px · 400</div>
+ <div class="type-body">Send a prompt to start. Voice and image attachments supported.</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-body-strong</b>16px / 24px · 600</div>
+ <div class="type-body-strong">claude-remote</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-caption</b>14px / 20px · 400</div>
+ <div class="type-caption">2 min ago · last activity</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-micro</b>12px / 16px · 500 · tracking-wide</div>
+ <div class="type-micro">High risk</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-mono-body</b>14px / 22px · JetBrains Mono</div>
+ <div class="type-mono-body">rm -rf./node_modules</div>
+ </div>
+ <div class="type-row">
+ <div class="type-meta"><b>type-mono-caption</b>12px / 18px · JetBrains Mono</div>
+ <div class="type-mono-caption">toolu_01HbJwuN2CVSTV6duMgi37kH</div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ─── §1.3 Spacing ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§1.3 — Tokens</div>
+ <h2 class="section-title">Spacing (4px base)</h2>
+ <p class="section-desc">All paddings, margins, gaps, and offsets reference one of these tokens. Never use a raw px value in component CSS.</p>
+ </div>
+ <div class="demo-card">
+ <div class="spacing-grid">
+ <div class="spacing-row"><span class="label">space-1</span><div class="bar" style="width:4px;"></div><span class="px">4px</span></div>
+ <div class="spacing-row"><span class="label">space-2</span><div class="bar" style="width:8px;"></div><span class="px">8px</span></div>
+ <div class="spacing-row"><span class="label">space-3</span><div class="bar" style="width:12px;"></div><span class="px">12px</span></div>
+ <div class="spacing-row"><span class="label">space-4</span><div class="bar" style="width:16px;"></div><span class="px">16px</span></div>
+ <div class="spacing-row"><span class="label">space-5</span><div class="bar" style="width:24px;"></div><span class="px">24px · screen padding</span></div>
+ <div class="spacing-row"><span class="label">space-6</span><div class="bar" style="width:32px;"></div><span class="px">32px · Approval card</span></div>
+ <div class="spacing-row"><span class="label">space-8</span><div class="bar" style="width:48px;"></div><span class="px">48px · top safe-area</span></div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ─── §1.5 Radius ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§1.5 — Tokens</div>
+ <h2 class="section-title">Shape & radius</h2>
+ </div>
+ <div class="radius-grid">
+ <div class="radius-card sm"><div class="value">radius-sm</div><div class="name">4px · chips, pills</div></div>
+ <div class="radius-card md"><div class="value">radius-md</div><div class="name">8px · default</div></div>
+ <div class="radius-card lg"><div class="value">radius-lg</div><div class="name">16px · modals, Approval card</div></div>
+ <div class="radius-card xl"><div class="value">radius-xl</div><div class="name">24px · Stop button</div></div>
+ <div class="radius-card full"><div class="value">radius-full</div><div class="name">9999px · avatars, dots</div></div>
+ </div>
+ </section>
+
+ <!-- ─── §3 Theme modes ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§3 — Themes</div>
+ <h2 class="section-title">Three production themes</h2>
+ <p class="section-desc">Use the switcher in the header to compare. <b>Dark</b> is the default. <b>Light</b> is fully supported. <b>Liquid Glass</b> is the iOS 26-style frosted material option — best on installed iOS PWAs over busy backdrops.</p>
+ </div>
+ <div class="showcase">
+ <div class="demo-card">
+ <h4>Message bubbles</h4>
+ <div style="display:flex; flex-direction:column; gap:10px;">
+ <div class="bubble user">List files in this directory?</div>
+ <div class="bubble">Sure — I'll use the Bash tool to run <span class="mono">ls -la</span>.</div>
+ <div class="bubble streaming">The directory contains 12 items</div>
+ </div>
+ </div>
+ <div class="demo-card">
+ <h4>Tool call log row (Output Feed)</h4>
+ <div style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.9;">
+ <div><span style="color:var(--text-muted);">14:23:01</span> &nbsp; <span class="material-symbols-outlined size-16 icon-muted">terminal</span> Bash &nbsp; <span class="material-symbols-outlined size-16 icon-success">check_circle</span> &nbsp; <span class="mono">ls -la</span></div>
+ <div><span style="color:var(--text-muted);">14:23:04</span> &nbsp; <span class="material-symbols-outlined size-16 icon-muted">description</span> Read &nbsp; <span class="material-symbols-outlined size-16 icon-success">check_circle</span> &nbsp; <span class="mono">README.md</span></div>
+ <div><span style="color:var(--text-muted);">14:23:12</span> &nbsp; <span class="material-symbols-outlined size-16 icon-muted">terminal</span> Bash &nbsp; <span class="material-symbols-outlined size-16 icon-danger">cancel</span> &nbsp; <span class="mono">rm -rf./node_modules</span></div>
+ <div><span style="color:var(--text-muted);">14:23:18</span> &nbsp; <span class="material-symbols-outlined size-16 icon-muted">terminal</span> Bash &nbsp; <span class="material-symbols-outlined size-16 icon-accent">progress_activity</span> &nbsp; <span class="mono">npm install</span></div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <!-- ─── §1.8 Liquid Glass ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§1.8 — Materials</div>
+ <h2 class="section-title">Liquid Glass tokens</h2>
+ <p class="section-desc">Switch the theme to <b>Liquid Glass</b> above to see all surfaces transform. Dark-tinted glass + saturated backdrop blur + edge highlight + two-layer depth shadow.</p>
+ </div>
+ <div class="swatch-grid">
+ <div class="swatch"><div class="swatch-color" style="background:rgba(15,18,26,0.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);"></div><div class="swatch-meta"><div class="swatch-name">--glass-chrome-frost</div><div class="swatch-hex">rgba(15,18,26,0.45)</div><div class="swatch-usage">StatusBar · BottomTabBar · TextInputBar</div></div></div>
+ <div class="swatch"><div class="swatch-color" style="background:rgba(15,18,26,0.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);"></div><div class="swatch-meta"><div class="swatch-name">--glass-card-frost</div><div class="swatch-hex">rgba(15,18,26,0.55)</div><div class="swatch-usage">Default card tint · sheets · modals</div></div></div>
+ <div class="swatch"><div class="swatch-color" style="background:rgba(15,18,26,0.68);box-shadow:inset 0 1px 0 rgba(255,255,255,.22);"></div><div class="swatch-meta"><div class="swatch-name">--glass-card-strong</div><div class="swatch-hex">rgba(15,18,26,0.68)</div><div class="swatch-usage"><b>Approval card</b> — strongest tint for top readability</div></div></div>
+ <div class="swatch"><div class="swatch-color" style="background:rgba(15,18,26,0.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);"></div><div class="swatch-meta"><div class="swatch-name">--glass-tint-ink</div><div class="swatch-hex">rgba(15,18,26,0.72)</div><div class="swatch-usage">Toasts · tooltips · always dark</div></div></div>
+ <div class="swatch"><div class="swatch-color" style="background:rgba(255,255,255,0.14);"></div><div class="swatch-meta"><div class="swatch-name">--glass-tint-clear</div><div class="swatch-hex">rgba(255,255,255,0.14)</div><div class="swatch-usage">Inner insets (inputs, chips) · no backdrop-filter</div></div></div>
+ </div>
+
+ <div class="footnote">
+ <b>4 architecture rules</b> (full text in design-system-spec.md §1.8):<br><br>
+ <b>Rule 0</b> · Dark-tinted glass for content surfaces — never white-tinted over a colorful backdrop.<br>
+ <b>Rule 1</b> · No nested <code>backdrop-filter</code> — outer chrome only; inner elements use flat tinted insets.<br>
+ <b>Rule 2</b> · Raised text alpha on glass — body text alpha goes from 0.78 → 0.92 to maintain AA on bright patches.<br>
+ <b>Rule 3</b> · Icon containers dark-filled + white icons (white-on-white would disappear over bright gradient).<br>
+ <b>Rule 4</b> · Approve/Deny/Stop buttons stay SOLID, not glass — safety-critical contrast is non-negotiable.
+ </div>
+ </section>
+
+ <!-- ─── Phone mockup ─── -->
+ <section>
+ <div class="section-head">
+ <div class="section-num">§4 — Showcase</div>
+ <h2 class="section-title">Approval card in context</h2>
+ <p class="section-desc">The single most safety-critical surface in the app. Switch themes in the header to compare elevation, contrast, and material treatment across all three.</p>
+ </div>
+ <div class="phone-frame-row">
+ <div class="phone-frame">
+ <div class="phone-statusbar">
+ <span class="project">claude-remote</span>
+ <span class="badge">G</span>
+ <span class="status-dot awaiting" style="width:8px;height:8px;"></span>
+ </div>
+ <div class="phone-body">
+ <div class="approval-card">
+ <div class="approval-timer"><div class="approval-timer-bar"></div></div>
+ <div class="risk-row"><span class="pill high"><span class="material-symbols-outlined size-16" style="vertical-align:-3px;margin-right:2px;">warning</span>High risk</span></div>
+ <div class="approval-tool" style="display:flex;align-items:center;gap:10px;"><span class="material-symbols-outlined size-32">terminal</span>Bash</div>
+ <div class="approval-params">rm -rf./node_modules</div>
+ <div class="approval-buttons">
+ <button class="deny">Deny</button>
+ <button class="approve">Approve</button>
+ </div>
+ </div>
+ </div>
+ <div class="phone-tabbar">
+ <div class="tab active"><span class="material-symbols-outlined filled">chat</span>Chat</div>
+ <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+ <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+ <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+ </div>
+ </div>
+ </div>
+ </section>
+
+ <div class="footnote">
+ <b>Source of truth.</b> All tokens and rules live in <code></code>. This page is generated from that spec — never edit it by hand to override values; update the spec and regenerate.
+ <br><br>
+ <b>Feeder.</b> Structure adapted from <code>Feeders/design-system-spec.md</code> v1.2.2 — the <b>AI Critique Buddy DS</b> (designer-tools SaaS; visual language references Amazon's Ink + Signal Orange palette). About 65% of feeder tokens were intentionally omitted as out-of-scope for a phone-only developer tool with 7 primary screens.
+ </div>
+
+</main>
+
+<script>
+ // ─── Theme switcher ───
+ const buttons = document.querySelectorAll('.theme-switcher button');
+ buttons.forEach((btn) => {
+ btn.addEventListener('click', () => {
+ const theme = btn.dataset.set;
+ document.documentElement.dataset.theme = theme;
+ buttons.forEach((b) => b.classList.toggle('active', b === btn));
+ localStorage.setItem('cr_design_theme', theme);
+ // Re-render swatches so hex values reflect the active theme
+ renderSwatches();
+ });
+ });
+
+ // Restore saved theme
+ const saved = localStorage.getItem('cr_design_theme');
+ if (saved && ['dark', 'light', 'glass'].includes(saved)) {
+ document.documentElement.dataset.theme = saved;
+ buttons.forEach((b) => b.classList.toggle('active', b.dataset.set === saved));
+ }
+
+ // ─── Swatch rendering ───
+ const TOKEN_SETS = {
+ surfaces: [
+ { name: '--surface-0', usage: 'App root background (deepest)' },
+ { name: '--surface-1', usage: 'Default screen background' },
+ { name: '--surface-2', usage: 'Card background (message bubble)' },
+ { name: '--surface-3', usage: 'Elevated (Approval, sheets)' },
+ { name: '--surface-4', usage: 'Hover/pressed on surface-3' },
+ { name: '--surface-5', usage: 'Active row, selected state' },
+ ],
+ 'text-tokens': [
+ { name: '--text-primary', usage: 'Body text, headings' },
+ { name: '--text-secondary', usage: 'Captions, helpers' },
+ { name: '--text-muted', usage: 'Timestamps, de-emphasized' },
+ { name: '--text-disabled', usage: 'Disabled inputs and buttons' },
+ ],
+ 'accent-tokens': [
+ { name: '--accent-100', usage: 'Subtle highlight bg' },
+ { name: '--accent-300', usage: 'Hover for accent surfaces' },
+ { name: '--accent-500', usage: 'Awaiting-approval, timer bar' },
+ { name: '--accent-700', usage: 'Pressed' },
+ ],
+ 'semantic-tokens': [
+ { name: '--success-500', usage: 'Approve, "Running tool"' },
+ { name: '--danger-500', usage: 'Deny, errors' },
+ { name: '--warning-500', usage: 'Warnings (secret-pattern, etc.)' },
+ { name: '--info-500', usage: 'Info banners' },
+ ],
+ };
+
+ function rgbToHex(rgb) {
+ // Convert "rgb(r, g, b)" or "rgba(r, g, b, a)" to hex
+ const m = rgb.match(/\d+(\.\d+)?/g);
+ if (!m) return rgb;
+ const [r, g, b] = m.map(Number);
+ return '#' + [r, g, b].map((n) => Math.round(n).toString(16).padStart(2, '0')).join('').toUpperCase();
+ }
+
+ function renderSwatches() {
+ Object.entries(TOKEN_SETS).forEach(([sectionId, tokens]) => {
+ const container = document.getElementById(sectionId);
+ if (!container) return;
+ container.innerHTML = '';
+ tokens.forEach((tok) => {
+ const computed = getComputedStyle(document.documentElement).getPropertyValue(tok.name).trim();
+ const hex = computed.startsWith('#') ? computed.toUpperCase() : rgbToHex(computed);
+ const card = document.createElement('div');
+ card.className = 'swatch';
+ card.innerHTML = `
+ <div class="swatch-color" style="background: var(${tok.name});"></div>
+ <div class="swatch-meta">
+ <div class="swatch-name">${tok.name}</div>
+ <div class="swatch-hex">${hex || computed}</div>
+ <div class="swatch-usage">${tok.usage}</div>
+ </div>
+ `;
+ container.appendChild(card);
+ });
+ });
+ }
+ renderSwatches();
+</script>
+
+<footer style="text-align:center;padding:24px 16px;font-size:12px;color:#888;border-top:1px solid #2a2a2a;margin-top:48px">
+ Remote Claude (VS Code edition) · Design System · MIT licensed<br>
+ Built by <a href="https://www.ishdeepsahni.com" style="color:#fb923c;">Ishdeep S Sahni</a>
+</footer>
+
+</body>
+</html>

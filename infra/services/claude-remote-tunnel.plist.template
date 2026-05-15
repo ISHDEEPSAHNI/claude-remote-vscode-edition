@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  launchd plist for Cloudflare Tunnel.
+  Copy to ~/Library/LaunchAgents/com.<USER>.claude-remote-tunnel.plist.
+
+  Loads the tunnel daemon at boot. Wraps with caffeinate to avoid lid-close sleep
+  killing the tunnel.
+
+  Load with: launchctl load -w ~/Library/LaunchAgents/com.<USER>.claude-remote-tunnel.plist
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.<USER>.claude-remote-tunnel</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/caffeinate</string>
+    <string>-di</string>
+    <string>/opt/homebrew/bin/cloudflared</string>
+    <string>tunnel</string>
+    <string>--config</string>
+    <string>/Users/<USER>/.cloudflared/config.yml</string>
+    <string>run</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/tmp/cloudflared.out.log</string>
+
+  <key>StandardErrorPath</key>
+  <string>/tmp/cloudflared.err.log</string>
+</dict>
+</plist>

@@ -1,0 +1,2233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Remote Claude (VS Code edition) — User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --surface-0: #06080C;
+    --surface-1: #0E121A;
+    --surface-2: #161B26;
+    --surface-3: #1F2632;
+    --surface-4: #2A3240;
+    --surface-5: #374152;
+    --text-primary: #F2F4F7;
+    --text-secondary: #B8BFCC;
+    --text-muted: #7A8497;
+    --text-disabled: #4A5263;
+    --text-on-accent: #0E121A;
+    --accent-100: #FFECCC;
+    --accent-300: #FFC866;
+    --accent-500: #FF9900;
+    --accent-700: #CC7700;
+    --success: #19C37D;
+    --danger:  #EF4444;
+    --info:    #3B82F6;
+    --warning: #F59E0B;
+    --border-subtle:  rgba(255,255,255,0.06);
+    --border-default: rgba(255,255,255,0.12);
+    --border-strong:  rgba(255,255,255,0.20);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--surface-1); color: var(--text-primary); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { line-height: 1.5; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }
+
+  /* ─── Top nav + layout ─── */
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(14,18,26,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 20px;
+    overflow-x: auto;
+  }
+  .topnav .brand {
+    font-weight: 700; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  }
+  .topnav .brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-500); box-shadow: 0 0 12px var(--accent-500); }
+  .topnav .links { display: flex; gap: 4px; }
+  .topnav a {
+    color: var(--text-muted); text-decoration: none;
+    font-size: 12px; font-weight: 500;
+    padding: 5px 10px; border-radius: 6px; white-space: nowrap;
+    transition: all 120ms;
+  }
+  .topnav a:hover { color: var(--text-primary); background: var(--surface-2); }
+
+  .hero {
+    text-align: center; padding: 80px 24px 64px;
+    background: radial-gradient(circle at 50% 0%, rgba(255,153,0,0.15) 0%, transparent 50%);
+  }
+  .hero h1 {
+    font-size: 56px; font-weight: 700; margin: 0 0 16px;
+    background: linear-gradient(180deg, #fff 0%, #b8bfcc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1.05;
+  }
+  .hero .tag {
+    color: var(--accent-500); font-weight: 600; font-size: 14px;
+    text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px;
+  }
+  .hero p { max-width: 640px; margin: 16px auto 0; color: var(--text-secondary); font-size: 17px; }
+  .hero .meta { margin-top: 24px; color: var(--text-muted); font-size: 12px; }
+
+  section.flow {
+    padding: 72px 24px;
+    border-top: 1px solid var(--border-subtle);
+    max-width: 1280px; margin: 0 auto;
+  }
+  section.flow > header {
+    display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px;
+  }
+  section.flow .pill {
+    display: inline-flex; padding: 4px 10px;
+    background: rgba(255,153,0,0.12); color: var(--accent-500);
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  section.flow h2 { font-size: 32px; font-weight: 700; margin: 8px 0 8px; }
+  section.flow .lede { color: var(--text-secondary); font-size: 16px; max-width: 700px; }
+
+  /* ─── Step layout (screen + narration) ─── */
+  .steps { display: flex; flex-direction: column; gap: 64px; }
+  .step {
+    display: grid; gap: 40px;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .step.reverse { grid-template-columns: 1fr 1fr; }
+  .step .pane-screen { display: flex; justify-content: center; }
+  .step .pane-text { padding-top: 24px; }
+  @media (max-width: 880px) {
+    .step, .step.reverse { grid-template-columns: 1fr; }
+    .step .pane-text { padding-top: 0; text-align: left; }
+  }
+
+  .step h3 {
+    font-size: 22px; font-weight: 700; margin: 0 0 4px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .step h3 .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent-500); color: var(--text-on-accent);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .step .desc { color: var(--text-secondary); font-size: 15px; margin: 12px 0; }
+  .step ul.facts {
+    margin: 12px 0 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .step ul.facts li {
+    font-size: 13px; color: var(--text-secondary);
+    padding-left: 24px; position: relative;
+  }
+  .step ul.facts li::before {
+    content: ""; position: absolute; left: 4px; top: 7px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent-500);
+  }
+  .step .callout {
+    margin-top: 16px;
+    padding: 12px 14px; border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-default);
+    font-size: 12px; color: var(--text-secondary);
+  }
+  .step .callout strong { color: var(--accent-500); }
+  .step .callout.danger { border-color: rgba(239,68,68,0.4); background: rgba(239,68,68,0.06); }
+  .step .callout.danger strong { color: var(--danger); }
+  .step .callout.success { border-color: rgba(25,195,125,0.4); background: rgba(25,195,125,0.06); }
+  .step .callout.success strong { color: var(--success); }
+
+  /* ─── Phone mock (iPhone 14-sized) ─── */
+  .phone {
+    width: 320px; aspect-ratio: 390 / 844;
+    border-radius: 42px; padding: 12px;
+    background: linear-gradient(165deg, #2a3240 0%, #1a1f2a 100%);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+    position: relative;
+    display: flex; flex-direction: column;
+  }
+  .phone .notch {
+    position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 28px; background: #06080C; border-radius: 18px;
+    z-index: 5;
+  }
+  .phone .screen {
+    flex: 1;
+    background: var(--surface-1);
+    border-radius: 30px; overflow: hidden;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .phone .status-clock {
+    position: absolute; top: 12px; left: 24px; z-index: 3;
+    font-size: 11px; font-weight: 600;
+  }
+  .phone .status-icons {
+    position: absolute; top: 12px; right: 24px; z-index: 3;
+    display: flex; gap: 4px; font-size: 11px;
+  }
+  .phone .content {
+    padding: 36px 14px 12px;
+    flex: 1; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .phone .tabbar {
+    background: var(--surface-2);
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    padding: 6px 0 14px;
+  }
+  .phone .tabbar .tab {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 2px;
+    color: var(--text-muted); font-size: 9px;
+  }
+  .phone .tabbar .tab.active { color: var(--accent-500); }
+  .phone .tabbar .tab .material-symbols-outlined { font-size: 18px; }
+
+  /* ─── Phone inner components ─── */
+  .p-statusbar {
+    display: flex; align-items: center; gap: 6px; padding: 6px 10px;
+    background: var(--surface-2); border-radius: 8px; margin-bottom: 10px;
+    font-size: 11px;
+  }
+  .p-statusbar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+  .p-statusbar .dot.thinking { background: var(--warning); animation: pulse 1.2s infinite; }
+  .p-statusbar .dot.disconnected { background: var(--danger); }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .p-card {
+    background: var(--surface-2); border: 1px solid var(--border-default);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .p-input {
+    width: 100%; background: var(--surface-2); border: 1px solid var(--border-default);
+    border-radius: 6px; padding: 8px 10px; color: var(--text-primary);
+    font-size: 11px; outline: none; font-family: inherit;
+  }
+  .p-btn {
+    width: 100%; padding: 9px 12px; border-radius: 6px;
+    background: var(--accent-500); color: var(--text-on-accent);
+    font-size: 11px; font-weight: 600; border: none; cursor: pointer;
+  }
+  .p-btn.secondary { background: var(--surface-2); border: 1px solid var(--border-default); color: var(--text-primary); }
+  .p-btn.danger { background: var(--danger); color: white; }
+  .p-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; background: var(--surface-2); border-radius: 8px;
+    margin-bottom: 6px; font-size: 11px;
+  }
+  .p-row .ico { width: 24px; height: 24px; border-radius: 6px; background: var(--surface-3); display: inline-flex; align-items: center; justify-content: center; }
+  .p-row .ico .material-symbols-outlined { font-size: 14px; }
+  .p-bubble {
+    padding: 8px 10px; border-radius: 12px; font-size: 11px;
+    max-width: 80%; margin-bottom: 6px; line-height: 1.4;
+  }
+  .p-bubble.user { background: var(--surface-3); color: var(--text-primary); margin-left: auto; border-bottom-right-radius: 4px; }
+  .p-bubble.assistant { background: var(--surface-2); color: var(--text-secondary); margin-right: auto; border-bottom-left-radius: 4px; }
+  .p-bubble.system {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--border-default); text-align: center;
+    font-size: 10px; margin: 6px auto;
+  }
+  .p-inputbar {
+    margin-top: auto;
+    display: flex; gap: 6px; align-items: center;
+    background: var(--surface-2); border: 1px solid var(--border-default);
+    border-radius: 999px; padding: 4px 4px 4px 10px;
+  }
+  .p-inputbar input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text-primary); font-size: 11px;
+  }
+  .p-inputbar .iconbtn {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--accent-500); color: var(--text-on-accent);
+  }
+  .p-inputbar .iconbtn.stop { background: var(--danger); color: white; }
+  .p-inputbar .iconbtn .material-symbols-outlined { font-size: 14px; }
+  .p-pin {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin: 12px 0;
+  }
+  .p-pin .key {
+    aspect-ratio: 1; border-radius: 50%; background: var(--surface-2);
+    border: 1px solid var(--border-default);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 500;
+  }
+  .p-pindots {
+    display: flex; gap: 14px; justify-content: center; margin: 16px 0 10px;
+  }
+  .p-pindots .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--border-strong);
+  }
+  .p-pindots .dot.filled { background: var(--text-primary); border-color: var(--text-primary); }
+  .p-pillbadge {
+    display: inline-flex; padding: 1px 6px; border-radius: 999px;
+    font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .p-pillbadge.danger { background: rgba(239,68,68,0.15); color: var(--danger); }
+  .p-pillbadge.warn   { background: rgba(245,158,11,0.15); color: var(--warning); }
+  .p-pillbadge.info   { background: rgba(59,130,246,0.15); color: var(--info); }
+  .p-pillbadge.ok     { background: rgba(25,195,125,0.15); color: var(--success); }
+  .p-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(2px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 14px; z-index: 4;
+  }
+  .p-overlay .card {
+    width: 100%; background: var(--surface-1);
+    border: 2px solid var(--accent-500); border-radius: 10px; padding: 12px;
+    box-shadow: 0 0 30px rgba(255,153,0,0.3);
+  }
+  .p-toast {
+    position: absolute; left: 12px; right: 12px; top: 12px; z-index: 4;
+    padding: 8px 10px; border-radius: 8px; color: white;
+    font-size: 10px; display: flex; gap: 6px; align-items: flex-start;
+  }
+  .p-toast.success { background: var(--success); }
+  .p-toast.warning { background: var(--warning); color: var(--text-on-accent); }
+  .p-toast.danger  { background: var(--danger); }
+  .p-toast.info    { background: var(--info); }
+  .p-toast .material-symbols-outlined { font-size: 14px; }
+
+  /* ─── Terminal mock for Mac side ─── */
+  .terminal {
+    width: 100%; max-width: 480px;
+    background: #0a0d12; border: 1px solid var(--border-default);
+    border-radius: 8px; overflow: hidden;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+  }
+  .terminal .titlebar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 10px; background: #161b26; border-bottom: 1px solid var(--border-subtle);
+  }
+  .terminal .titlebar .tb-dot { width: 11px; height: 11px; border-radius: 50%; }
+  .terminal .titlebar .tb-dot.r { background: #ff5f57; }
+  .terminal .titlebar .tb-dot.y { background: #febc2e; }
+  .terminal .titlebar .tb-dot.g { background: #28c840; }
+  .terminal .titlebar .title { flex: 1; text-align: center; color: var(--text-muted); font-size: 10px; }
+  .terminal .body {
+    padding: 12px 14px; color: var(--text-secondary); line-height: 1.5;
+    min-height: 160px;
+  }
+  .terminal .prompt-line { color: var(--text-muted); }
+  .terminal .prompt-line .user { color: var(--success); }
+  .terminal .prompt-line .arrow { color: var(--accent-500); }
+  .terminal .cursor { display: inline-block; width: 7px; height: 11px; background: var(--text-primary); vertical-align: middle; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .terminal .banner {
+    margin: 8px 0; padding: 8px 10px; background: rgba(255,153,0,0.08);
+    border: 1px solid rgba(255,153,0,0.3); border-radius: 4px;
+    color: var(--accent-300);
+  }
+  .terminal .banner .code { color: var(--accent-500); font-weight: 700; font-size: 14px; }
+
+  /* ─── Cards / grids for reference sections ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 880px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .ref-card {
+    background: var(--surface-2); border: 1px solid var(--border-subtle);
+    border-radius: 10px; padding: 16px;
+  }
+  .ref-card h4 { margin: 0 0 8px; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .ref-card h4 .material-symbols-outlined { font-size: 18px; color: var(--accent-500); }
+  .ref-card p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+  .ref-card code {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    background: var(--surface-3); padding: 1px 5px; border-radius: 3px;
+  }
+
+  /* ─── TOC ─── */
+  .toc { background: var(--surface-2); border-radius: 12px; padding: 24px; }
+  .toc h3 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; }
+  .toc ol { margin: 0; padding-left: 20px; color: var(--text-secondary); font-size: 14px; }
+  .toc ol li { padding: 4px 0; }
+  .toc ol li a { color: inherit; text-decoration: none; }
+  .toc ol li a:hover { color: var(--accent-500); }
+
+  footer {
+    padding: 32px 24px; text-align: center;
+    color: var(--text-muted); font-size: 12px;
+    border-top: 1px solid var(--border-subtle); margin-top: 48px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand"><span class="dot"></span> Claude Remote · User Guide</div>
+  <div class="links">
+    <a href="#overview">Overview</a>
+    <a href="#setup">Setup</a>
+    <a href="#firstrun">First Run</a>
+    <a href="#core">Core Loop</a>
+    <a href="#projects">Projects</a>
+    <a href="#files">Files</a>
+    <a href="#modeb">Mode B</a>
+    <a href="#vscode-activity">VS Code Activity</a>
+    <a href="#multiturn">Multi-Turn</a>
+    <a href="#crash">Crash Recovery</a>
+    <a href="#disconnect">Reconnect</a>
+    <a href="#git">Git</a>
+    <a href="#notif">Push</a>
+    <a href="#settings">Settings</a>
+    <a href="#security">Security</a>
+    <a href="#signout">Sign Out</a>
+    <a href="#errors">Errors</a>
+    <a href="#shortcuts">Shortcuts</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="tag">User Guide · v0.4</div>
+  <h1>Drive Claude Code<br>from your pocket.</h1>
+  <p style="font-size:13px;color:var(--text-muted);margin-top:-8px;">Remote Claude (VS Code edition) — Built by <a href="https://www.ishdeepsahni.com" style="color:var(--accent-500);">Ishdeep S Sahni</a></p>
+  <p>Claude Remote is a mobile PWA + Mac server that lets you direct a real Claude Code session from your phone. Send prompts, see streaming responses, approve tool calls, and commit code — without sitting at your desk.</p>
+  <p class="meta">This guide walks through every screen and behavior, with mock screens and narration. ~10 minute read end-to-end.</p>
+</header>
+
+<!-- ─── Overview ─── -->
+<section class="flow" id="overview">
+  <header><span class="pill">01</span></header>
+  <h2>What you get</h2>
+  <p class="lede">Three pieces working together: a Mac server, a Cloudflare Tunnel, and a PWA on your phone. The Mac runs the actual <span class="mono">claude</span> CLI; the phone is just the steering wheel.</p>
+
+  <div class="grid-3" style="margin-top:36px">
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">terminal</span> Mac server</h4>
+      <p>Node 20 + Fastify. Spawns claude subprocesses for phone-initiated prompts (Mode A). Attaches to existing VS Code sessions via PreToolUse hook (Mode B). Binds <span class="mono">127.0.0.1</span> only.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">cloud</span> Cloudflare Tunnel</h4>
+      <p>Public HTTPS endpoint with no open ports on your Mac. Optionally gated behind Cloudflare Access (Google SSO) for zero-trust at the edge.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">smartphone</span> PWA on phone</h4>
+      <p>React 18 PWA you install to Home Screen. Real-time WS, push notifications, three themes, voice + image attach. Local PIN never leaves the device.</p>
+    </div>
+  </div>
+
+  <div class="toc" style="margin-top:36px;background:rgba(34,197,94,0.05);border:1px solid rgba(34,197,94,0.25)">
+    <h3 style="color:#22c55e">Highlights — v0.7.0</h3>
+    <ul style="margin:6px 0 0 0;padding-left:20px;line-height:1.55">
+      <li><strong>Production deployment is documented.</strong> Replication walkthrough in <span class="mono">docs/cloudflare-tunnel-setup.md</span> + Zero Trust Access walkthrough in <span class="mono">docs/cloudflare-access-setup.md</span>. Substitute your own zone + hostname throughout.</li>
+      <li><strong>Mandatory CF Access bypass for <span class="mono">/api/*</span>.</strong> iOS Safari does not attach the Access cookie to <span class="mono">fetch()</span>/XHR; without the bypass every pair POST 302s to the login HTML. Add a second Access app scoped to <span class="mono">&lt;your-hostname&gt;/api/*</span> with action <strong>Bypass</strong>/<strong>Everyone</strong>. Server's own pairing code + HMAC + rate-limit still gate the API.</li>
+      <li><strong>Approval popup overhaul.</strong> When Claude calls <span class="mono">AskUserQuestion</span>, the popup renders tappable option cards (radio/checkbox) + a free-text "Other / add a note" textarea. <strong>Answer</strong>/<strong>Skip</strong> replace Approve/Deny. Selection ships as the hook's <span class="mono">permissionDecisionReason</span> — Claude reads it as if you typed an answer.</li>
+      <li><strong>Sticky footer + scrollable body.</strong> Tall approval cards no longer hide their buttons. Layout caps at <span class="mono">100vh − 32px</span>; body scrolls inside, Approve/Deny stay pinned to the bottom.</li>
+      <li><strong>Free-text note on every approval.</strong> Single-line "Reason for denying…" input is now a 2-line "Optional note to Claude" textarea that works for both Approve and Deny.</li>
+      <li><strong>VS Code Activity always autoscrolls.</strong> Each expanded session card snaps to bottom on every new message — no manual scroll required.</li>
+      <li><strong>URL field auto-prepends <span class="mono">https://</span></strong> if you type a bare hostname (without the scheme, fetch treats it as relative and pairing silently fails).</li>
+      <li><strong>Server sends <span class="mono">Cache-Control: no-store</span> on <span class="mono">index.html</span></strong> so a rebuilt PWA bundle never gets served stale to a cached client.</li>
+      <li><strong>Slash commands</strong>: <span class="mono">/start-tunnel</span> and <span class="mono">/stop-tunnel</span> wrap <span class="mono">scripts/start-tunnel.sh</span> / <span class="mono">scripts/stop-tunnel.sh</span> for idempotent boot/teardown.</li>
+    </ul>
+  </div>
+
+  <div class="toc" style="margin-top:36px">
+    <h3>What this guide covers</h3>
+    <ol>
+      <li><a href="#setup">Mac-side setup — quick boot (dev mode with quick tunnel)</a></li>
+      <li><a href="#deployment">End-to-end production deployment — 9 steps to <span class="mono">claude-remote.example.com</span></a></li>
+      <li><a href="#vscode-workflow">VS Code workflow — the main use case (Mode B end-to-end)</a></li>
+      <li><a href="#slash-commands">Slash commands — <span class="mono">/start-tunnel</span> · <span class="mono">/stop-tunnel</span></a></li>
+      <li><a href="#firstrun">First-run setup on the phone — tunnel, pairing code, local PIN, notifications</a></li>
+      <li><a href="#core">The core loop — prompt → stream → tool approval → response</a></li>
+      <li><a href="#projects">Projects — open local folder, open Git repo, create new repo, switch</a></li>
+      <li><a href="#files">File browser, viewer, editor (with on-disk write)</a></li>
+      <li><a href="#modeb">Mode B — attach to your VS Code session, route approvals to phone</a></li>
+      <li><a href="#vscode-activity">VS Code Activity — live conversation feed for Mode B sessions, isolated from main chat</a></li>
+      <li><a href="#multiturn">Multi-turn chat — conversations that survive between prompts</a></li>
+      <li><a href="#crash">CLI crash recovery — silent first crash, escalated second</a></li>
+      <li><a href="#disconnect">Tunnel disconnect — Mac keeps working while phone reconnects</a></li>
+      <li><a href="#git">Git auto-commit + on-demand commit</a></li>
+      <li><a href="#notif">Push notifications — approvals while the app is backgrounded</a></li>
+      <li><a href="#settings">Settings — every sub-screen</a></li>
+      <li><a href="#security">Security — pairing code, local PIN, audit log, Cloudflare Access</a></li>
+      <li><a href="#signout">Disconnect &amp; sign out</a></li>
+      <li><a href="#errors">Error states — what they look like &amp; how to recover</a></li>
+      <li><a href="#shortcuts">Shortcuts &amp; tips reference</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ─── Setup ─── -->
+<section class="flow" id="setup">
+  <header><span class="pill">02</span></header>
+  <h2>Mac-side setup</h2>
+  <p class="lede">Boot the server and the tunnel. Two terminal windows; under 5 minutes total.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="terminal">
+          <div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · claude-remote</span></div>
+          <div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~/Desktop/claude-remote</span> $</span> npm run dev:server<br><br>
+<span style="color:var(--text-muted)">[INFO] db: applied migration v1</span><br>
+<span style="color:var(--text-muted)">[INFO] db: applied migration v2 (messages table)</span><br>
+<span style="color:var(--text-muted)">[INFO] serving PWA static build</span><br>
+<span style="color:var(--text-muted)">[INFO] server listening port: 4000</span><br>
+<span style="color:var(--text-muted)">[INFO] pairing code generated</span><br>
+            <div class="banner">
+═══════════════════════════════════════════<br>
+  Claude Remote — pair your phone to continue.<br>
+  Pairing code: <span class="code">HAWK-RIVER-STONE-7</span><br>
+  Code expires in 10 minutes.<br>
+═══════════════════════════════════════════
+            </div>
+<span class="cursor"></span>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">1</span> Start the server</h3>
+        <p class="desc">Open Terminal, <span class="mono">cd</span> into the repo, and run <span class="mono">npm run dev:server</span>. On first boot it prints a one-time <strong>pairing code</strong> — three words plus a number, expires in 10 minutes.</p>
+        <ul class="facts">
+          <li>The server binds to <span class="mono">127.0.0.1:4000</span> only. Cloudflare Tunnel exposes it publicly in the next step.</li>
+          <li>The pairing code is shown only in this terminal, never over the network.</li>
+          <li>If the code expires, simply hit <span class="mono">GET /api/auth/state</span> from the phone — the server auto-arms a fresh one.</li>
+        </ul>
+        <div class="callout"><strong>Mac sleep policy:</strong> the Mac must stay awake while the server runs. Wrap with <span class="mono">caffeinate -di</span> or use a launchd <span class="mono">NoSleep</span> assertion.</div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3><span class="step-num">2</span> Open the tunnel</h3>
+        <p class="desc">In a second terminal, run <span class="mono">cloudflared tunnel --url http://localhost:4000</span>. Cloudflare prints a public HTTPS URL — copy that.</p>
+        <ul class="facts">
+          <li>Quick tunnels (<span class="mono">trycloudflare.com</span>) expire on restart. For everyday use, set up a named tunnel — see <span class="mono">docs/deployment.md</span>.</li>
+          <li>For zero-trust access, gate the URL with Cloudflare Access (<a href="#security">step 13</a>) — one-time 10-minute dashboard setup.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal">
+          <div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · tunnel</span></div>
+          <div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared tunnel --url http://localhost:4000<br><br>
+<span style="color:var(--text-muted)">2026-05-14T13:30:42Z INF Requesting new quick Tunnel...</span><br>
+<span style="color:var(--text-muted)">2026-05-14T13:30:43Z INF +----------------------------------+</span><br>
+<span style="color:var(--text-muted)">2026-05-14T13:30:43Z INF |  Your quick Tunnel is:           |</span><br>
+<span style="color:var(--text-muted)">2026-05-14T13:30:43Z INF |  </span><span style="color:var(--accent-500)">https://design-patrol-seem.trycloudflare.com</span><span style="color:var(--text-muted)"></span><br>
+<span style="color:var(--text-muted)">2026-05-14T13:30:43Z INF +----------------------------------+</span><br>
+<span class="cursor"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── End-to-end production deployment ─── -->
+<section class="flow" id="deployment">
+  <header><span class="pill">02b</span></header>
+  <h2>End-to-end production deployment</h2>
+  <p class="lede">The quick tunnel in step 02 expires whenever you restart it and the URL changes every time. For a permanent setup tied to your own domain (plus SSO at the edge via Cloudflare Access), follow these 9 steps once. ~15 minutes.</p>
+
+  <p style="font-size:13px;color:var(--text-muted);margin-top:-8px;">Substitute your own values throughout: <span class="mono">claude-remote.example.com</span> → your full public hostname; <span class="mono">example.com</span> → your apex domain on Cloudflare; <span class="mono">you@example.com</span> → the email you want to authorize.</p>
+
+  <div class="steps" style="margin-top:32px">
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">A</span> Install <span class="mono">cloudflared</span></h3>
+        <p class="desc">Homebrew is easiest. If you don't have Homebrew on this Mac, drop the binary into <span class="mono">~/.local/bin</span> directly.</p>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · install</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> brew install cloudflared<br>
+<span style="color:var(--text-muted)"># OR no-Homebrew path:</span><br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> mkdir -p ~/.local/bin<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> URL=$(uname -m | grep -q arm64 && echo cloudflared-darwin-arm64 || echo cloudflared-darwin-amd64)<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> curl -fsSL "https://github.com/cloudflare/cloudflared/releases/latest/download/$URL.tgz" -o /tmp/cf.tgz<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> tar -xzf /tmp/cf.tgz -C ~/.local/bin && chmod +x ~/.local/bin/cloudflared<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared --version<br>
+<span style="color:var(--text-muted)">cloudflared version 2026.x.x</span>
+</div></div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · auth</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared tunnel login<br>
+<span style="color:var(--text-muted)">Please open the following URL in your browser:</span><br>
+<span style="color:var(--accent-500)">https://dash.cloudflare.com/argotunnel?...</span><br>
+<span style="color:var(--text-muted)"># pick your zone (example.com), click Authorize</span><br>
+<span style="color:var(--text-muted)">You have successfully logged in.</span><br>
+<span style="color:var(--text-muted)">Cert saved at /Users/you/.cloudflared/cert.pem</span>
+</div></div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">B</span> Authenticate (one-time browser step)</h3>
+        <p class="desc">Opens your browser. Pick the Cloudflare zone you want to use, click <strong>Authorize</strong>. Cloudflare drops a cert at <span class="mono">~/.cloudflared/cert.pem</span>.</p>
+        <ul class="facts">
+          <li>You won't need to re-auth on this Mac unless you delete the cert.</li>
+          <li>The cert grants tunnel-creation power — treat it like a credential.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">C</span> Create a named tunnel</h3>
+        <p class="desc">Pick a name. We use <span class="mono">claude-remote</span> consistently in these docs.</p>
+        <ul class="facts">
+          <li>The command prints a <strong>tunnel UUID</strong> and writes credentials to <span class="mono">~/.cloudflared/&lt;tunnel-id&gt;.json</span>. Note the UUID — you'll paste it into <span class="mono">config.yml</span> in step E.</li>
+          <li>You can re-list tunnels with <span class="mono">cloudflared tunnel list</span>.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · create</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared tunnel create claude-remote<br>
+<span style="color:var(--text-muted)">Tunnel credentials written to /Users/you/.cloudflared/&lt;tunnel-id&gt;.json</span><br>
+<span style="color:var(--text-muted)">Created tunnel claude-remote with id </span><span style="color:var(--accent-500)">&lt;tunnel-id&gt;</span>
+</div></div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · dns</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared tunnel route dns claude-remote claude-remote.example.com<br>
+<span style="color:var(--text-muted)">Added CNAME for claude-remote.example.com → &lt;tunnel-id&gt;.cfargotunnel.com</span>
+</div></div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">D</span> Route DNS</h3>
+        <p class="desc">Creates a proxied CNAME on your Cloudflare zone pointing at the tunnel.</p>
+        <ul class="facts">
+          <li>If the hostname already has a record, append <span class="mono">--overwrite-dns</span> to replace it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">E</span> Write <span class="mono">~/.cloudflared/config.yml</span></h3>
+        <p class="desc">Tells cloudflared which tunnel to run and where to forward traffic.</p>
+        <ul class="facts">
+          <li>The wildcard <span class="mono">http_status:404</span> at the bottom is required — cloudflared rejects configs without a catch-all.</li>
+          <li>Replace <span class="mono">&lt;tunnel-id&gt;</span> with the UUID from step C.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">~/.cloudflared/config.yml</span></div>
+<div class="body" style="font-family:'JetBrains Mono',monospace;">
+<span style="color:var(--text-muted)">tunnel:</span> claude-remote<br>
+<span style="color:var(--text-muted)">credentials-file:</span> /Users/you/.cloudflared/&lt;tunnel-id&gt;.json<br>
+<br>
+<span style="color:var(--text-muted)">ingress:</span><br>
+&nbsp;&nbsp;- <span style="color:var(--text-muted)">hostname:</span> claude-remote.example.com<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text-muted)">service:</span> http://localhost:4000<br>
+&nbsp;&nbsp;- <span style="color:var(--text-muted)">service:</span> http_status:404
+</div></div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · run</span></div>
+<div class="body">
+<span style="color:var(--text-muted)"># Terminal 1:</span><br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~/project</span> $</span> npm run dev:server<br>
+<span style="color:var(--text-muted)">[INFO] server listening port: 4000</span><br>
+<br>
+<span style="color:var(--text-muted)"># Terminal 2:</span><br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> cloudflared tunnel run claude-remote<br>
+<span style="color:var(--text-muted)">INF Registered tunnel connection connIndex=0 location=...</span><br>
+<span style="color:var(--text-muted)">INF Registered tunnel connection connIndex=1 location=...</span><br>
+<span style="color:var(--text-muted)"># (4 connections register, one per nearby Cloudflare PoP)</span>
+</div></div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">F</span> Boot the server + run the tunnel</h3>
+        <p class="desc">Two terminals. The server prints its pairing code; the tunnel registers 4 edge connections.</p>
+        <div class="callout"><strong>Shortcut:</strong> the bundled <span class="mono">/start-tunnel</span> slash command (or <span class="mono">scripts/start-tunnel.sh</span>) does both idempotently and prints the pairing code at the end.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">G</span> Add a Cloudflare Access app (SSO at the edge)</h3>
+        <p class="desc">Without this, anyone who finds the URL hits the PWA directly. With it, they hit Cloudflare's login first — only authorized identities reach your Mac.</p>
+        <ol class="facts">
+          <li>Go to <span class="mono">one.dash.cloudflare.com</span> → <strong>Access → Applications → Add an application → Self-hosted</strong>.</li>
+          <li><strong>Application name:</strong> Claude Remote. <strong>Session duration:</strong> 1 month.</li>
+          <li><strong>Application domain:</strong> subdomain = <span class="mono">claude-remote</span>, domain = <span class="mono">example.com</span>, path = blank.</li>
+          <li><strong>Policy:</strong> Allow → Include → <strong>Emails</strong> → <span class="mono">you@example.com</span>. Save.</li>
+        </ol>
+        <p>Optional: enable Google as an identity provider so login is one-click instead of an email PIN every time.</p>
+      </div>
+      <div class="pane-screen" style="display:flex;align-items:center;justify-content:center;background:rgba(251,146,60,0.06);border-radius:12px;padding:24px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:var(--accent-500);">verified_user</span>
+          <h3 style="margin:12px 0 4px;">Cloudflare Access</h3>
+          <p style="font-size:13px;color:var(--text-secondary);max-width:280px;margin:0 auto;">Edge-side SSO. Cloudflare denies anyone without a valid session before any request reaches your Mac. Free up to 50 users.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen" style="display:flex;align-items:center;justify-content:center;background:rgba(220,38,38,0.06);border-radius:12px;padding:24px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:var(--danger);">priority_high</span>
+          <h3 style="margin:12px 0 4px;">MANDATORY for iOS Safari</h3>
+          <p style="font-size:13px;color:var(--text-secondary);max-width:280px;margin:0 auto;">Without the bypass, every <span class="mono">fetch()</span> from the PWA is 302'd to the Cloudflare login HTML and pairing fails silently with "Network error".</p>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">H</span> Add the API bypass application</h3>
+        <p class="desc">iOS Safari doesn't attach the CF Access cookie to <span class="mono">fetch()</span>/XHR — not even same-origin. The fix: bypass Access for <span class="mono">/api/*</span> only. The server's own pairing-code + HMAC + rate-limit still gate the API.</p>
+        <ol class="facts">
+          <li><strong>Access → Applications → Add an application → Self-hosted</strong> (second app).</li>
+          <li><strong>Name:</strong> Claude Remote — API bypass. <strong>Domain:</strong> same as the first app. <strong>Path:</strong> <span class="mono">api/*</span> ← key field.</li>
+          <li><strong>Policy:</strong> Action = <strong>Bypass</strong>, Include = <strong>Everyone</strong>. Save.</li>
+        </ol>
+        <p style="font-size:12px;color:var(--text-muted);">Cloudflare evaluates the most specific path first, so <span class="mono">/api/*</span> hits the bypass app and the root (PWA HTML) is still gated by app G.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">I</span> Smoke test</h3>
+        <p class="desc">Confirm the edge is doing what you think it is.</p>
+        <ul class="facts">
+          <li>Root returns 302 to Cloudflare login → the main gate is active.</li>
+          <li>The API path returns 200 (or 401 if no token, but never 302) → the bypass is correctly scoped.</li>
+        </ul>
+        <p style="font-size:12px;color:var(--text-muted);">Detailed walkthroughs with troubleshooting tables: <span class="mono">docs/cloudflare-tunnel-setup.md</span> + <span class="mono">docs/cloudflare-access-setup.md</span>.</p>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · smoke</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> curl -sI https://claude-remote.example.com/ | head -2<br>
+<span style="color:var(--accent-500)">HTTP/2 302</span><br>
+<span style="color:var(--text-muted)">location: https://&lt;your-team&gt;.cloudflareaccess.com/cdn-cgi/access/login/...</span><br>
+<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~</span> $</span> curl -sI https://claude-remote.example.com/api/health | head -1<br>
+<span style="color:var(--success)">HTTP/2 200</span>
+</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── VS Code workflow (the primary use case) ─── -->
+<section class="flow" id="vscode-workflow">
+  <header><span class="pill">02c</span></header>
+  <h2>VS Code workflow — the main use case</h2>
+  <p class="lede">Claude Remote was built to let you stay in the loop with whatever you're doing in VS Code, from your phone. The flow assumes you already use Claude Code (the CLI / VS Code extension) at your desk; the phone simply becomes a remote approver + read-only mirror of every session you run.</p>
+
+  <div class="steps" style="margin-top:32px">
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">1</span> Enable Mode B from the phone</h3>
+        <p class="desc">Open the PWA → <strong>Settings → Sessions &amp; VS Code</strong>. Toggle <strong>"Attach to VS Code sessions"</strong> on. The server installs a PreToolUse hook into <span class="mono">~/.claude/settings.json</span> — a user-level hook that fires for every <span class="mono">claude</span> subprocess on your Mac, no matter who spawns it (the CLI, the VS Code extension, anything).</p>
+        <ul class="facts">
+          <li>The hook is added under a unique <span class="mono">matcher</span> tag so it never collides with existing entries.</li>
+          <li>Toggling off restores <span class="mono">settings.json</span> to its previous state. Idempotent.</li>
+        </ul>
+      </div>
+      <div class="pane-screen" style="display:flex;align-items:center;justify-content:center;background:rgba(34,197,94,0.06);border-radius:12px;padding:24px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:var(--success);">link</span>
+          <h3 style="margin:12px 0 4px;">Mode B installed</h3>
+          <p style="font-size:13px;color:var(--text-secondary);max-width:280px;margin:0 auto;">A PreToolUse hook in <span class="mono">~/.claude/settings.json</span> now routes every Claude tool call on this Mac to your phone.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">VS Code · Claude Code</span></div>
+<div class="body" style="font-family:'JetBrains Mono',monospace;">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~/project</span> $</span> claude<br>
+<span style="color:var(--text-muted)">Welcome to Claude Code · v2.x</span><br>
+<br>
+<span style="color:var(--accent-500)">&gt;</span> refactor src/api/users.ts to extract the validation logic<br>
+<br>
+<span style="color:var(--text-muted)">⏵ I'll read the file first…</span><br>
+<span style="color:var(--text-muted)">⏵ Read tool call queued — </span><span style="color:var(--accent-500)">approval pending on phone</span><br>
+<span class="cursor"></span>
+</div></div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">2</span> Use Claude Code in VS Code as usual</h3>
+        <p class="desc">Open the Claude Code panel in VS Code (or run <span class="mono">claude</span> in the integrated terminal). Type a prompt. The moment Claude calls any tool — <span class="mono">Read</span>, <span class="mono">Edit</span>, <span class="mono">Bash</span>, anything — the hook fires.</p>
+        <ul class="facts">
+          <li>Claude's CLI process is paused on the hook's stdout until a decision arrives.</li>
+          <li>Default approval timeout is 15 minutes. If the phone never responds, the hook auto-denies and Claude proceeds.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">3</span> Approve / deny from your phone</h3>
+        <p class="desc">A popup appears on the PWA showing the tool name, parameters, risk pill, and a "from VS Code" badge. Tap <strong>Approve</strong> or <strong>Deny</strong>. Optionally type a note — for either path — and it gets fed back to Claude as the decision reason.</p>
+        <ul class="facts">
+          <li>For <span class="mono">AskUserQuestion</span> calls (Claude explicitly asks for human input), the popup renders the actual options as tappable cards. Pick one + optionally add a note. Tap <strong>Answer</strong>.</li>
+          <li>If you have multiple pending approvals queued (rare but possible during fast sessions), the badge "<span class="mono">N approvals pending</span>" shows behind the active popup.</li>
+        </ul>
+      </div>
+      <div class="pane-screen" style="display:flex;align-items:center;justify-content:center;background:rgba(251,146,60,0.06);border-radius:12px;padding:24px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:var(--accent-500);">touch_app</span>
+          <h3 style="margin:12px 0 4px;">Approval popup</h3>
+          <p style="font-size:13px;color:var(--text-secondary);max-width:280px;margin:0 auto;">Tappable. Free-text note. Sticky buttons. Renders AskUserQuestion options as radio cards.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen" style="display:flex;align-items:center;justify-content:center;background:rgba(59,130,246,0.06);border-radius:12px;padding:24px;">
+        <div style="text-align:center;">
+          <span class="material-symbols-outlined" style="font-size:64px;color:#3b82f6;">code</span>
+          <h3 style="margin:12px 0 4px;">VS Code Activity tab</h3>
+          <p style="font-size:13px;color:var(--text-secondary);max-width:280px;margin:0 auto;">Read-only mirror of every VS Code session, scrollback included. Always autoscrolls to the latest message.</p>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">4</span> Watch the session stream on the phone</h3>
+        <p class="desc"><strong>Settings → View VS Code Activity</strong> opens a screen with one card per active (or recently ended) Mode B session. Each card expands to show tokens, tool calls, and tool results streaming live.</p>
+        <ul class="facts">
+          <li>The stream is read-only by design — for sending new prompts, use the main Chat tab (which spawns a separate Mode A session).</li>
+          <li>Even if you ignore the VS Code Activity tab and just respond to approvals, you'll still be effectively driving the session from your phone via the decision reasons.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Slash commands ─── -->
+<section class="flow" id="slash-commands">
+  <header><span class="pill">02d</span></header>
+  <h2>Slash commands — <span class="mono">/start-tunnel</span> · <span class="mono">/stop-tunnel</span></h2>
+  <p class="lede">If you drive this project from Claude Code itself, two bundled slash commands turn server + tunnel boot/teardown into a single line. They wrap idempotent shell scripts that locate <span class="mono">npm</span> (via <span class="mono">nvm</span>) and <span class="mono">cloudflared</span> automatically.</p>
+
+  <div class="steps" style="margin-top:32px">
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">/start-tunnel</span></h3>
+        <p class="desc">Boots both the Mac server and the named tunnel if either isn't already running. Surfaces the latest pairing code from the server log, the public URL from <span class="mono">~/.cloudflared/config.yml</span>, and the log paths so you can <span class="mono">tail -f</span> if anything's off.</p>
+        <ul class="facts">
+          <li>If port 4000 is already bound: skips the server boot, prints the existing PID.</li>
+          <li>If a tunnel process is already running: skips the tunnel boot.</li>
+          <li>If the server's config already has <span class="mono">paired: true</span>: prints "none in the log — server likely already paired" instead of a stale code.</li>
+        </ul>
+        <p style="font-size:12px;color:var(--text-muted);">Implementation: <span class="mono">scripts/start-tunnel.sh</span> + <span class="mono">.claude/commands/start-tunnel.md</span>.</p>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">claude · /start-tunnel</span></div>
+<div class="body">
+<span style="color:var(--accent-500)">›</span> /start-tunnel<br>
+<span style="color:var(--text-muted)">→ starting server in background (log: /tmp/claude-remote-server.log)</span><br>
+<span style="color:var(--success)">✓ server up on :4000 (pid 12345)</span><br>
+<span style="color:var(--text-muted)">→ starting cloudflared tunnel in background (log: /tmp/cloudflared.log)</span><br>
+<span style="color:var(--success)">✓ tunnel up (4 edge connections)</span><br>
+<br>
+<span style="color:var(--text-muted)">════════════════════════════════════════════</span><br>
+&nbsp;&nbsp;<strong>Claude Remote is up.</strong><br>
+&nbsp;&nbsp;Public URL:&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--accent-500)">https://claude-remote.example.com</span><br>
+&nbsp;&nbsp;Local server:&nbsp;&nbsp;http://localhost:4000<br>
+&nbsp;&nbsp;Pairing code:&nbsp;&nbsp;<span style="color:var(--accent-500)">HAWK-RIVER-STONE-7</span><br>
+&nbsp;&nbsp;<span style="color:var(--text-muted)">(Codes expire 10 min after the server prints them.)</span><br>
+&nbsp;&nbsp;Server log:&nbsp;&nbsp;&nbsp;&nbsp;/tmp/claude-remote-server.log<br>
+&nbsp;&nbsp;Tunnel log:&nbsp;&nbsp;&nbsp;&nbsp;/tmp/cloudflared.log<br>
+<span style="color:var(--text-muted)">════════════════════════════════════════════</span>
+</div></div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">claude · /stop-tunnel</span></div>
+<div class="body">
+<span style="color:var(--accent-500)">›</span> /stop-tunnel<br>
+<span style="color:var(--text-muted)">→ stopping cloudflared tunnel</span><br>
+<span style="color:var(--text-muted)">→ stopping claude-remote server (tsx watch + node)</span><br>
+<br>
+<span style="color:var(--text-muted)">════════════════════════════════════════════</span><br>
+&nbsp;&nbsp;<strong>Claude Remote stopped.</strong><br>
+&nbsp;&nbsp;Lingering processes: 0<br>
+&nbsp;&nbsp;Port :4000: free<br>
+<span style="color:var(--text-muted)">════════════════════════════════════════════</span>
+</div></div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">/stop-tunnel</span></h3>
+        <p class="desc">Cleanly shuts both processes down: <span class="mono">pkill</span> on <span class="mono">cloudflared tunnel run</span>, <span class="mono">tsx watch</span>, and anything on port 4000. Idempotent — safe to run when nothing's actually running.</p>
+        <ul class="facts">
+          <li>Use when you're done for the day, or before switching to a different project that also wants port 4000.</li>
+          <li>Pairing state in <span class="mono">~/.claude-remote/config.json</span> is preserved across stop/start — the phone stays paired.</li>
+        </ul>
+        <p style="font-size:12px;color:var(--text-muted);">Implementation: <span class="mono">scripts/stop-tunnel.sh</span> + <span class="mono">.claude/commands/stop-tunnel.md</span>.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="pane-text">
+        <h3><span class="step-num">CLI</span> Running them outside Claude Code</h3>
+        <p class="desc">The slash commands are thin wrappers over plain shell scripts. You can call them directly from any terminal:</p>
+        <ul class="facts">
+          <li><span class="mono">bash scripts/start-tunnel.sh</span> — same idempotent boot, same summary output.</li>
+          <li><span class="mono">bash scripts/stop-tunnel.sh</span> — same shutdown.</li>
+          <li>Both scripts <span class="mono">export PATH</span> from <span class="mono">~/.nvm/versions/node/&lt;latest&gt;/bin</span> if <span class="mono">npm</span> isn't on the default PATH (useful for cron / launchd).</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal"><div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · plain shell</span></div>
+<div class="body">
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~/project</span> $</span> bash scripts/start-tunnel.sh<br>
+<span style="color:var(--success)">✓ server up on :4000</span><br>
+<span style="color:var(--success)">✓ tunnel up (4 edge connections)</span><br>
+<br>
+<span style="color:var(--text-muted)"># ...later...</span><br>
+<br>
+<span class="prompt-line"><span class="user">you</span>@mac <span class="arrow">~/project</span> $</span> bash scripts/stop-tunnel.sh<br>
+<span style="color:var(--text-muted)">Claude Remote stopped.</span>
+</div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── First-Run ─── -->
+<section class="flow" id="firstrun">
+  <header><span class="pill">03</span></header>
+  <h2>First-run setup on the phone</h2>
+  <p class="lede">Five short steps: tunnel URL → pairing code → local PIN → notifications → done. Takes about 60 seconds.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <!-- Step A: Tunnel URL -->
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="status-icons">
+              <span class="material-symbols-outlined" style="font-size:11px">signal_cellular_alt</span>
+              <span class="material-symbols-outlined" style="font-size:11px">wifi</span>
+              <span class="material-symbols-outlined" style="font-size:11px">battery_full</span>
+            </div>
+            <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+              <div style="display:flex; gap:4px; margin-bottom:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 16px;">Step 1 of 5</p>
+              <h2 style="font-size:14px; margin:0 0 8px; color: var(--text-primary);">Connect to your Mac</h2>
+              <p style="font-size:10px; color: var(--text-secondary); margin: 0 0 14px;">Paste the tunnel URL that's showing in your Mac terminal.</p>
+              <input class="p-input mono" value="https://design-patrol-seem.trycloudflare.com" readonly style="margin-bottom:8px;">
+              <button class="p-btn">Test &amp; continue</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">A</span> Tunnel URL</h3>
+        <p class="desc">Open the public URL in Safari on iPhone (or Chrome on Android). The PWA loads First-Run Setup. Paste the tunnel URL into the input and tap <strong>Test &amp; continue</strong>.</p>
+        <ul class="facts">
+          <li>If the URL is wrong or the tunnel is down, you get an inline error and stay on this step.</li>
+          <li>The URL is saved to the phone's IndexedDB so it survives reloads.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step B: Pairing code -->
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3><span class="step-num">B</span> Pairing code</h3>
+        <p class="desc">Read the three-word code from your Mac terminal banner and type it in. <strong>Pair</strong>. Server validates, burns the code (single-use), issues a long-lived device token, and writes the config.</p>
+        <ul class="facts">
+          <li>Codes expire 10 minutes after generation — get a fresh one by re-loading the URL.</li>
+          <li>Codes are case-insensitive; the input auto-uppercases as you type.</li>
+          <li>This is what replaces a PIN-set-over-the-wire. The Mac is the trust anchor.</li>
+        </ul>
+        <div class="callout success"><strong>Why this is safer:</strong> a stranger who finds the URL can't pair without seeing your Mac terminal.</div>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+              <div style="display:flex; gap:4px; margin-bottom:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 14px;">Step 2 of 5</p>
+              <h2 style="font-size:14px; margin:0 0 4px;">Pair this phone</h2>
+              <p style="font-size:9px; color: var(--text-secondary); margin: 0 0 4px;">Your Mac terminal is showing a pairing code right now.</p>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 12px;">Example: <span class="mono">HAWK-RIVER-STONE-7</span></p>
+              <input class="p-input mono" value="HAWK-RIVER-STONE-7" style="text-align:center; letter-spacing: 0.1em; margin-bottom:8px;" readonly>
+              <button class="p-btn">Pair</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step C: Local PIN -->
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+              <div style="display:flex; gap:4px; margin-bottom:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 12px;">Step 3 of 5</p>
+              <h2 style="font-size:14px; margin: 0 0 4px;">Set a phone lock PIN</h2>
+              <p style="font-size:9px; color: var(--text-muted); max-width: 200px; margin: 0 0 10px;">This PIN stays on this phone. The Mac never sees it.</p>
+              <div class="p-pindots">
+                <span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span><span class="dot"></span>
+              </div>
+              <div class="p-pin" style="width:180px;">
+                <div class="key">1</div><div class="key">2</div><div class="key">3</div>
+                <div class="key">4</div><div class="key">5</div><div class="key">6</div>
+                <div class="key">7</div><div class="key">8</div><div class="key">9</div>
+                <div></div>
+                <div class="key">0</div>
+                <div class="key" style="background:transparent; border:none; color: var(--text-muted);"><span class="material-symbols-outlined" style="font-size:14px">backspace</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">C</span> Set a local PIN</h3>
+        <p class="desc">Choose a 4-digit PIN, then confirm it. This is stored only on the phone as a salted SHA-256 hash — the server never sees it.</p>
+        <ul class="facts">
+          <li>The PIN unlocks the app UI between sessions (like a phone lock screen).</li>
+          <li>You can change it anytime in <strong>Settings → Security</strong>.</li>
+          <li>If you forget it, you re-pair from the Mac terminal — no PIN-recovery flow over the wire.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Step D: Notifications -->
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3><span class="step-num">D</span> Enable notifications</h3>
+        <p class="desc">Tap <strong>Enable</strong> to register for push notifications. The browser shows the system permission prompt; the PWA subscribes via Web Push (VAPID) and POSTs the subscription to the server.</p>
+        <ul class="facts">
+          <li>Skip is fine — chat still works, but you'll miss approvals when the app is backgrounded.</li>
+          <li>On iOS, push only works after you install the PWA to your Home Screen (see <a href="#notif">step 11</a>).</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+              <div style="display:flex; gap:4px; margin-bottom:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--surface-4);"></span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 16px;">Step 4 of 5</p>
+              <span class="material-symbols-outlined" style="font-size:36px; color: var(--accent-500); margin-bottom:8px;">notifications_active</span>
+              <h2 style="font-size:14px; margin: 0 0 6px;">Enable Notifications</h2>
+              <p style="font-size:9px; color: var(--text-secondary); margin: 0 0 14px;">Get pushes when Claude needs approval — even when the app is backgrounded.</p>
+              <button class="p-btn" style="margin-bottom:6px;">Enable</button>
+              <button class="p-btn secondary">Skip for now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step E: Done -->
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="justify-content:center; align-items:center; text-align:center;">
+              <div style="display:flex; gap:4px; margin-bottom:6px;">
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+                <span style="width:6px; height:6px; border-radius:50%; background: var(--accent-500);"></span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 0 0 18px;">Step 5 of 5</p>
+              <span class="material-symbols-outlined" style="font-size:42px; color: var(--success); margin-bottom:8px;">check_circle</span>
+              <h2 style="font-size:14px; margin: 0 0 6px;">You're in!</h2>
+              <p style="font-size:9px; color: var(--text-secondary); margin: 0 0 14px;">Tap Projects to open a folder or Git repo, then start chatting with Claude.</p>
+              <button class="p-btn">Open Claude Remote</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">E</span> Done</h3>
+        <p class="desc">A green check confirms you're paired. Tap <strong>Open Claude Remote</strong> — the app commits the issued token to the auth store and lands you on the empty Chat screen.</p>
+        <div class="callout success"><strong>Tip:</strong> Right after setup, install the PWA to your Home Screen (Share → Add to Home Screen on iOS) so push notifications work.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Core loop ─── -->
+<section class="flow" id="core">
+  <header><span class="pill">04</span></header>
+  <h2>The core loop: prompt → stream → approval → response</h2>
+  <p class="lede">The single most important flow. Five sub-steps; each one is a screen state.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <!-- 1. Empty chat -->
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="material-symbols-outlined" style="font-size:12px; color:var(--text-muted)">folder</span><span style="font-weight:600;">claude-remote</span><span class="mono" style="background:var(--surface-3); padding:0 4px; border-radius:3px; font-size:9px;">G</span><span style="flex:1"></span><span class="dot"></span></div>
+              <div style="flex:1; display:flex; flex-direction: column; align-items:center; justify-content:center; text-align:center; color: var(--text-muted);">
+                <span class="material-symbols-outlined" style="font-size:32px; margin-bottom:8px;">chat</span>
+                <p style="font-size:10px; margin:0;">Send a prompt to start.<br>Voice and image attachments supported.</p>
+              </div>
+              <div class="p-inputbar">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+                <input placeholder="Type a message…" readonly>
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">image</span>
+                <span class="iconbtn"><span class="material-symbols-outlined">arrow_upward</span></span>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">1</span> Empty Chat</h3>
+        <p class="desc">Fresh chat for the active project. The StatusBar shows the project name and a <strong>G</strong> (Git) or <strong>L</strong> (Local) badge. The green dot = WebSocket connected.</p>
+        <ul class="facts">
+          <li>5-tab bottom bar: Chat · Feed · Files · Projects · Settings.</li>
+          <li>InputBar has voice (mic), text, image attach, send (arrow).</li>
+          <li>If no project is active, sending a prompt shows a system bubble telling you to open one.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 2. Streaming -->
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3><span class="step-num">2</span> Streaming response</h3>
+        <p class="desc">Tap Send. The phone fires a <span class="mono">prompt</span> WS event; the server spawns claude with that prompt and pipes its stream-json output. Tokens stream into a single assistant bubble in real time.</p>
+        <ul class="facts">
+          <li>StatusBar dot goes amber + <strong>Thinking</strong>.</li>
+          <li>InputBar swaps the send arrow for a red <strong>Stop</strong> button while a session is active.</li>
+          <li>Each user prompt is persisted to <span class="mono">/api/messages</span>, so refresh restores the thread.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="dot thinking"></span><span style="color: var(--warning); font-weight:600;">Thinking</span><span style="flex:1"></span><span class="mono" style="color: var(--text-muted); font-size:9px;">claude-remote · G</span></div>
+              <div style="flex:1; overflow-y:auto;">
+                <div class="p-bubble user">Refactor the rate-limit middleware to use a token bucket instead of a fixed window.</div>
+                <div class="p-bubble assistant">I'll look at the current implementation first. <span style="color: var(--accent-500);">▎</span></div>
+              </div>
+              <div class="p-inputbar">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+                <input placeholder="Claude is thinking…" disabled style="opacity:0.5;">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">image</span>
+                <span class="iconbtn stop"><span class="material-symbols-outlined">stop</span></span>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Approval card -->
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="filter: brightness(0.3);">
+              <div class="p-statusbar"><span class="dot thinking"></span><span style="color: var(--warning); font-weight:600;">Awaiting approval</span></div>
+              <div class="p-bubble user">Refactor the rate-limit middleware…</div>
+            </div>
+            <div class="p-overlay">
+              <div class="card">
+                <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px;">
+                  <div style="flex:1; height:3px; background: var(--surface-4); border-radius:2px; overflow:hidden;">
+                    <div style="width:67%; height:100%; background: var(--accent-500);"></div>
+                  </div>
+                  <span class="mono" style="font-size:9px; color: var(--text-muted);">10:01 left</span>
+                </div>
+                <div style="display:flex; gap:5px; margin-bottom:6px;">
+                  <span class="p-pillbadge danger">HIGH RISK</span>
+                  <span class="p-pillbadge info"><span class="material-symbols-outlined" style="font-size:8px;">code</span> from VS Code</span>
+                </div>
+                <h2 style="font-size:14px; margin: 0 0 8px; display:flex; align-items:center; gap:5px;">
+                  <span class="material-symbols-outlined" style="font-size:18px;">terminal</span>Bash
+                </h2>
+                <div class="mono" style="background: rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.2); padding: 6px 8px; border-radius: 5px; font-size:9px; margin-bottom: 8px;">rm -rf node_modules/.cache</div>
+                <input class="p-input" placeholder="Reason for denying…" style="margin-bottom: 8px; font-size: 9px;" readonly>
+                <div style="display:flex; gap:6px;">
+                  <button class="p-btn danger">Deny</button>
+                  <button class="p-btn" style="background: var(--success); color: white;">Approve</button>
+                </div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3><span class="step-num">3</span> Approval card</h3>
+        <p class="desc">When Claude wants to call a tool (Bash, Edit, Write, etc.), the server intercepts via a <strong>PreToolUse hook</strong> and the phone gets an approval card overlaid on whatever screen you're on.</p>
+        <ul class="facts">
+          <li>Risk pill — Low (green), Medium (amber), High (red). Bash and edits to <span class="mono">.env*</span> auto-escalate to High.</li>
+          <li>Countdown shows time until auto-deny (default 15 min, configurable in Settings).</li>
+          <li><strong>from VS Code</strong> badge appears when the source is a Mode B (external) session.</li>
+          <li>Optional deny reason — Claude reasons over it on the next turn.</li>
+        </ul>
+        <div class="callout"><strong>Multi-device:</strong> if another phone (or VS Code itself) resolves first, your card auto-dismisses with a "Resolved elsewhere" toast.</div>
+      </div>
+    </div>
+
+    <!-- 4. Tool running + completion -->
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3><span class="step-num">4</span> Tool runs, response continues</h3>
+        <p class="desc">On Approve, the server writes the decision back into the parked HTTP response. The CLI proceeds, executes the tool, emits a <span class="mono">tool_result</span>, and streams the rest of its response.</p>
+        <ul class="facts">
+          <li>StatusBar transitions Awaiting Approval → Running Tool → Thinking → Idle.</li>
+          <li>The Output Feed tab shows a chronological log of every tool call (pending / approved / denied / failed) with truncated input + result summary.</li>
+          <li>Deny is the symmetric branch: Claude receives <span class="mono">deny</span> + your reason, and reasons over it in the next response.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="dot" style="background: var(--accent-500);"></span><span style="font-weight:600; color: var(--accent-500);">Running tool</span><span style="flex:1"></span><span class="mono" style="font-size:9px; color: var(--text-muted);">Bash</span></div>
+              <div style="flex:1; overflow-y:auto;">
+                <div class="p-bubble user">Refactor the rate-limit middleware…</div>
+                <div class="p-bubble assistant">I'll look at the current implementation first.</div>
+                <div class="p-bubble assistant"><span style="color: var(--text-muted); font-size:9px;">↳ Bash · approved</span><br>Removed 280MB. Now let me read the middleware file.<span style="color: var(--accent-500);">▎</span></div>
+              </div>
+              <div class="p-inputbar">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+                <input placeholder="Claude is thinking…" disabled style="opacity:0.5;">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">image</span>
+                <span class="iconbtn stop"><span class="material-symbols-outlined">stop</span></span>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Projects ─── -->
+<section class="flow" id="projects">
+  <header><span class="pill">05</span></header>
+  <h2>Projects</h2>
+  <p class="lede">Three ways to start work: open a local folder, open a GitHub repo by URL, or create a brand-new GitHub repo.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="material-symbols-outlined" style="font-size:12px; color:var(--text-muted)">folder_off</span><span style="color: var(--text-muted);">No project</span><span style="flex:1"></span><span class="dot"></span></div>
+              <h1 style="font-size:18px; margin:8px 0 12px;">Projects</h1>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">link</span></div><span style="flex:1; font-weight:500;">Open from URL</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">add_circle</span></div><span style="flex:1; font-weight:500;">Create new repo</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">folder_open</span></div><span style="flex:1; font-weight:500;">Open local folder</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <h2 style="font-size: 10px; color: var(--text-muted); margin: 16px 0 6px; text-transform: uppercase; letter-spacing: 0.06em;">Recent</h2>
+              <div class="p-row"><span class="mono" style="background: var(--surface-3); color: var(--accent-500); font-weight: 700; padding: 2px 5px; border-radius: 3px; font-size:9px;">L</span><span style="flex:1; font-weight:500;">claude-remote</span><span style="font-size:9px; color: var(--text-muted);">4m</span></div>
+              <div class="p-row"><span class="mono" style="background: var(--surface-3); color: var(--accent-500); font-weight: 700; padding: 2px 5px; border-radius: 3px; font-size:9px;">G</span><span style="flex:1; font-weight:500;">portfolio-site</span><span style="font-size:9px; color: var(--text-muted);">2d</span></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab active"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3>Projects screen</h3>
+        <p class="desc">Three action rows + a Recent list (last 10 projects). Mode badge: <strong class="mono" style="color: var(--accent-500);">G</strong> = Git-tracked, <strong class="mono" style="color: var(--accent-500);">L</strong> = local-only.</p>
+        <ul class="facts">
+          <li><strong>Open from URL</strong> — paste a GitHub URL; server runs <span class="mono">git clone</span> on first open, <span class="mono">git pull --rebase --autostash</span> on subsequent opens.</li>
+          <li><strong>Create new repo</strong> — name + private/public; server runs <span class="mono">gh repo create</span>, then clones the new repo locally.</li>
+          <li><strong>Open local folder</strong> — paste an absolute path; treated as Local mode (no Git operations).</li>
+          <li>Tapping a recent reuses the cached clone path.</li>
+        </ul>
+        <div class="callout"><strong>Mid-session switch:</strong> tapping a different project while a Mode A session is active surfaces a <em>"Active session on X — Stop &amp; Switch?"</em> toast. You explicitly confirm.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Files ─── -->
+<section class="flow" id="files">
+  <header><span class="pill">06</span></header>
+  <h2>File browser, viewer, editor</h2>
+  <p class="lede">Walk the project tree, read code with syntax-highlighted preview, edit files and save them back to disk.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="material-symbols-outlined" style="font-size:12px; color:var(--text-muted)">folder</span><span style="font-weight:600;">claude-remote</span><span class="mono" style="background:var(--surface-3); padding:0 4px; border-radius:3px; font-size:9px;">L</span></div>
+              <h1 style="font-size:14px; margin:6px 0 0;">Files</h1>
+              <div style="display:flex; align-items:center; gap:6px; margin:4px 0 6px;">
+                <span class="mono" style="flex:1; font-size:9px; color: var(--text-muted);">/src/server</span>
+                <span style="background: var(--surface-2); padding: 1px 5px; border-radius: 3px; font-size: 8px; color: var(--text-muted);">Show ignored</span>
+              </div>
+              <div style="border-top:1px solid var(--border-subtle); padding: 4px 0; display:flex; align-items:center; gap:6px; font-size:11px;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">folder</span>src<span style="margin-left:auto;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">chevron_right</span></span></div>
+              <div style="border-top:1px solid var(--border-subtle); padding: 4px 0; display:flex; align-items:center; gap:6px; font-size:11px;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">folder</span>tests<span style="margin-left:auto;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">chevron_right</span></span></div>
+              <div style="border-top:1px solid var(--border-subtle); padding: 4px 0; display:flex; align-items:center; gap:6px; font-size:11px;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">description</span>README.md<span style="margin-left:auto; font-size:9px; color: var(--text-muted);">2.3K</span></div>
+              <div style="border-top:1px solid var(--border-subtle); padding: 4px 0; display:flex; align-items:center; gap:6px; font-size:11px;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">description</span>package.json<span style="margin-left:auto; font-size:9px; color: var(--text-muted);">0.8K</span></div>
+              <div style="border-top:1px solid var(--border-subtle); padding: 4px 0; display:flex; align-items:center; gap:6px; font-size:11px;"><span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">description</span>tsconfig.json<span style="margin-left:auto; font-size:9px; color: var(--text-muted);">0.4K</span></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab active"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3>File browser</h3>
+        <p class="desc">Tree-view of the active project's working directory. Directories first, then files, alphabetised. <span class="mono">.gitignore</span> patterns are hidden by default; toggle <strong>Show ignored</strong> to reveal them in muted gray.</p>
+        <ul class="facts">
+          <li>The tree auto-refreshes when you open a different project — paths from the prior project don't bleed through.</li>
+          <li>Tap a directory to descend; the breadcrumb at the top shows current path; up-arrow to go back.</li>
+          <li><span class="mono">.git/</span> and <span class="mono">.DS_Store</span> are always hidden.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3>File viewer + editor</h3>
+        <p class="desc">Tap a file — text content loads with monospace font. Tap <strong>Edit</strong> to switch to an editor textarea. A dot appears next to the filename when the buffer is dirty. <strong>Save</strong> writes the file back to disk (atomic tmp + rename, path-traversal protected).</p>
+        <ul class="facts">
+          <li>1 MB cap on file content (read and write).</li>
+          <li>Binary files show "Binary file — preview unavailable" with a Copy Path button.</li>
+          <li>Copy and Copy Path buttons live at the bottom — handy for pasting snippets back into a Claude prompt.</li>
+          <li>Save fires a success toast; failures (read-only filesystem, etc.) fire a danger toast with the server's message.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="padding: 36px 10px 0;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">arrow_back_ios_new</span>
+                <span style="flex:1; font-size:11px; font-weight:600;">README.md <span style="color: var(--accent-500); margin-left: 4px;">•</span></span>
+                <span style="background: var(--surface-2); padding: 2px 6px; border-radius:4px; font-size:9px; display:flex; align-items:center; gap:3px;"><span class="material-symbols-outlined" style="font-size:10px;">edit</span> Editing</span>
+              </div>
+              <p style="font-size:8px; color: var(--text-muted); margin: 2px 0 6px;">2.3K · text/plain · editing</p>
+              <textarea style="width:100%; height: 240px; background: var(--surface-2); border: 1px solid var(--border-default); border-radius:6px; padding: 6px; font-family:'JetBrains Mono', monospace; font-size:9px; color: var(--text-primary); resize:none;" readonly># Claude Remote
+
+Mobile PWA + Mac server for steering Claude Code from a phone.
+
+## Quick start
+```
+npm run dev:server
+cloudflared tunnel --url http://localhost:4000
+```
+
+## Architecture
+
+- Mac: Node 20 + Fastify
+- Phone: React 18 PWA
+- Transport: Cloudflare Tunnel</textarea>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 2px;">
+                <button class="p-btn secondary">Discard</button>
+                <button class="p-btn">Save</button>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab active"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Mode B ─── -->
+<section class="flow" id="modeb">
+  <header><span class="pill">07</span></header>
+  <h2>Mode B — attach to your VS Code session</h2>
+  <p class="lede">Already coding with Claude Code in VS Code on the Mac? Mode B routes that session's approvals to your phone so you can step away and still approve from your couch.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="padding: 36px 10px 0;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">arrow_back_ios_new</span>
+                <span style="font-size:11px; font-weight:600;">Sessions &amp; VS Code</span>
+              </div>
+              <h2 style="font-size:11px; margin: 12px 0 6px;">Operating modes</h2>
+              <div class="p-row" style="margin-bottom:6px;">
+                <div style="flex:1;">
+                  <div style="font-weight:600; display:flex; gap:4px;"><span class="material-symbols-outlined" style="font-size:11px;">phone_iphone</span>Phone-initiated (Mode A)</div>
+                  <div style="font-size:8px; color: var(--text-muted); margin-top:1px;">Always on</div>
+                </div>
+                <span class="p-pillbadge ok">ALWAYS ON</span>
+              </div>
+              <div class="p-row" style="margin-bottom: 0;">
+                <div style="flex:1;">
+                  <div style="font-weight:600; display:flex; gap:4px;"><span class="material-symbols-outlined" style="font-size:11px;">code</span>VS Code integration</div>
+                  <div style="font-size:8px; color: var(--success); margin-top:1px;">Active — routes VS Code approvals here</div>
+                </div>
+                <div style="width:32px; height:18px; background: var(--success); border-radius:999px; position:relative;">
+                  <div style="position:absolute; top:1px; right:1px; width:14px; height:14px; background:white; border-radius:50%;"></div>
+                </div>
+              </div>
+              <h2 style="font-size:11px; margin: 14px 0 6px;">Trusted projects (auto-approve)</h2>
+              <p style="font-size: 8px; color: var(--text-muted); margin:0 0 6px;">Working-directory prefixes that auto-approve Mode B tool calls. Use this for your local dev project.</p>
+              <div class="p-row" style="background:var(--surface-2);">
+                <span class="material-symbols-outlined" style="font-size:11px; color: var(--success);">verified</span>
+                <span class="mono" style="flex:1; font-size:9px;">/Users/you/work/myapp</span>
+                <span class="material-symbols-outlined" style="font-size:12px; color: var(--text-muted);">close</span>
+              </div>
+              <input class="p-input mono" placeholder="/Users/you/work/project" style="font-size:9px; margin-bottom:6px;">
+              <button class="p-btn secondary" style="font-size:10px;">Trust the active project: <span class="mono">/Users/you/Desktop/claude-remote</span></button>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab active"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3>Enable Mode B + trusted projects</h3>
+        <p class="desc">Toggle <strong>VS Code integration</strong> on. The server installs a PreToolUse hook at <span class="mono">~/.claude/settings.json</span>; every tool call by any local <span class="mono">claude</span> CLI fires that hook, which POSTs to the server, which routes the approval to your phone.</p>
+        <ul class="facts">
+          <li>Mode B is off by default — you opt in.</li>
+          <li>The user-level hook hot-loads — already-running claude sessions pick it up without restart.</li>
+          <li>The "from VS Code" badge on the approval card tells you the source is external.</li>
+        </ul>
+        <div class="callout"><strong>Trusted projects:</strong> while you're at the desk coding, you don't want every Edit to ping your phone. Add the project's working dir to the trusted list — those calls auto-approve at the server. Their conversations still stream to the phone via the <a href="#vscode-activity" style="color:var(--accent-500);">VS Code Activity view</a> so you can look in passively without being interrupted.</div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3>Offline default policy</h3>
+        <p class="desc">If a hook fires while no phone is connected to WS, the server applies your chosen offline policy:</p>
+        <ul class="facts">
+          <li><strong>Default-deny</strong> — safer; denies any tool call when phone is offline. <em>(default)</em></li>
+          <li><strong>Default-allow</strong> — faster; if you trust the project context, allow without phone.</li>
+          <li><strong>Prompt locally</strong> — falls back to the CLI's own permission prompt on the Mac terminal.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="padding: 36px 10px 0;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">arrow_back_ios_new</span>
+                <span style="font-size:11px; font-weight:600;">Default policy when phone is offline</span>
+              </div>
+              <p style="font-size:9px; color: var(--text-muted); margin: 8px 0 10px;">What happens to a pending approval if the phone doesn't respond before the timeout.</p>
+              <div class="p-row" style="border:1px solid var(--accent-500);"><div style="width:12px; height:12px; border-radius:50%; border:2px solid var(--accent-500); position:relative;"><div style="position:absolute; inset:2px; background: var(--accent-500); border-radius:50%;"></div></div><div style="flex:1;"><div style="font-weight:600; font-size:11px;">Default-deny</div><div style="font-size:8px; color: var(--text-muted);">Safer — denies any tool call if phone unreachable</div></div></div>
+              <div class="p-row"><div style="width:12px; height:12px; border-radius:50%; border:2px solid var(--border-strong);"></div><div style="flex:1;"><div style="font-weight:600; font-size:11px;">Default-allow</div><div style="font-size:8px; color: var(--text-muted);">Faster — allows when phone is offline</div></div></div>
+              <div class="p-row"><div style="width:12px; height:12px; border-radius:50%; border:2px solid var(--border-strong);"></div><div style="flex:1;"><div style="font-weight:600; font-size:11px;">Prompt locally</div><div style="font-size:8px; color: var(--text-muted);">Falls back to CLI's native prompt</div></div></div>
+              <h2 style="font-size:11px; margin: 16px 0 8px;">Approval timeout</h2>
+              <div style="background: var(--surface-2); border-radius:6px;">
+                <div style="padding: 8px 10px; font-size:10px; border-bottom:1px solid var(--border-subtle);">5 min</div>
+                <div style="padding: 8px 10px; font-size:10px; border-bottom:1px solid var(--border-subtle); display:flex; align-items:center;">15 min <span class="material-symbols-outlined" style="margin-left:auto; color: var(--accent-500); font-size:14px;">check</span></div>
+                <div style="padding: 8px 10px; font-size:10px; border-bottom:1px solid var(--border-subtle);">30 min</div>
+                <div style="padding: 8px 10px; font-size:10px; border-bottom:1px solid var(--border-subtle);">60 min</div>
+                <div style="padding: 8px 10px; font-size:10px;">Never</div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab active"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── VS Code Activity ─── -->
+<section class="flow" id="vscode-activity">
+  <header><span class="pill">07b</span></header>
+  <h2>VS Code Activity — passive feed for Mode B sessions</h2>
+  <p class="lede">A dedicated screen that shows the live conversation from any claude session running on your Mac. Isolated from the main Chat thread so streams don't interleave — even sessions in <strong>Trusted projects</strong> (auto-approved, no phone ping) still surface here.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content" style="padding: 36px 10px 0;">
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px;">
+                <span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">arrow_back_ios_new</span>
+                <span style="font-size:11px; font-weight:600; flex:1;">VS Code Activity</span>
+                <span style="background:var(--surface-2); padding:2px 6px; border-radius:4px; font-size:9px; color: var(--text-muted);">Clear all</span>
+              </div>
+
+              <!-- Live (expanded) session -->
+              <div style="background:var(--surface-2); border:1px solid var(--border-default); border-radius:8px; overflow:hidden; margin-bottom:8px;">
+                <div style="display:flex; align-items:center; gap:6px; padding: 8px 10px;">
+                  <span style="width:7px; height:7px; border-radius:50%; background: var(--success); box-shadow: 0 0 6px var(--success);"></span>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:10px; font-weight:600; display:flex; align-items:center; gap:4px;">
+                      <span class="material-symbols-outlined" style="font-size:11px; color: var(--text-secondary);">code</span>
+                      Live · trusted/myapp
+                    </div>
+                    <div style="font-size:8px; color: var(--text-muted); font-family:'JetBrains Mono', monospace; margin-top:1px;">
+                      85be6ddc-568… · 12s ago · first tool: <span style="color:var(--text-secondary);">Read</span>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined" style="color: var(--text-muted); font-size:14px; transform: rotate(180deg);">expand_more</span>
+                </div>
+                <div style="border-top:1px solid var(--border-subtle); padding: 8px; display:flex; flex-direction:column; gap:6px;">
+                  <div style="background: rgba(255,153,0,0.05); border: 1px solid rgba(255,153,0,0.3); border-radius:4px; padding:5px 7px;">
+                    <div style="font-size:9px; font-weight:600; color:var(--accent-500); display:flex; align-items:center; gap:3px;">
+                      <span class="material-symbols-outlined" style="font-size:10px;">build</span> Read
+                    </div>
+                    <div style="font-size:9px; font-family:'JetBrains Mono', monospace; color: var(--text-secondary); margin-top:1px;">hello.txt</div>
+                  </div>
+                  <div style="background: var(--surface-3); border-radius:4px; padding:5px 7px;">
+                    <div style="font-size:9px; font-weight:600; color:var(--text-muted); display:flex; align-items:center; gap:3px;">
+                      <span class="material-symbols-outlined" style="font-size:10px;">arrow_back</span>result
+                    </div>
+                    <div style="font-size:9px; font-family:'JetBrains Mono', monospace; color: var(--text-secondary); margin-top:1px;">sample content</div>
+                  </div>
+                  <div style="font-size:10px; color: var(--text-primary); line-height:1.4; padding: 2px;">
+                    I read the file. It contains the text "sample content". Done.<span style="color: var(--accent-500);">▎</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Ended (collapsed) session -->
+              <div style="background:var(--surface-2); border:1px solid var(--border-subtle); border-radius:8px; opacity:0.7;">
+                <div style="display:flex; align-items:center; gap:6px; padding: 8px 10px;">
+                  <span style="width:7px; height:7px; border-radius:50%; background: var(--text-muted);"></span>
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-size:10px; font-weight:600; display:flex; align-items:center; gap:4px;">
+                      <span class="material-symbols-outlined" style="font-size:11px; color: var(--text-secondary);">code</span>
+                      Ended · work/portfolio-site
+                    </div>
+                    <div style="font-size:8px; color: var(--text-muted); font-family:'JetBrains Mono', monospace; margin-top:1px;">
+                      a7d3f9c1-1f2… · 4m ago · first tool: <span style="color:var(--text-secondary);">Edit</span>
+                    </div>
+                  </div>
+                  <span class="material-symbols-outlined" style="color: var(--text-muted); font-size:14px;">expand_more</span>
+                </div>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab active"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3>What you see here</h3>
+        <p class="desc">Every Mode B session (claude running in your VS Code or terminal) shows up as a card. Tap a card to expand it and watch the live stream: tool calls, results, assistant text, all in chronological order.</p>
+        <ul class="facts">
+          <li><strong>Where to find it:</strong> Settings → Sessions &amp; VS Code → <em>View VS Code activity</em>. Visible only when Mode B is enabled.</li>
+          <li><strong>Auto-expand</strong> on newest session so you can read the stream the moment a session starts.</li>
+          <li><strong>Live</strong> badge (green pulsing dot) while the session is still running; <strong>Ended</strong> (gray dot, dimmed) once it exits.</li>
+          <li><strong>Per-session buffer</strong> — concurrent sessions render side-by-side. No interleaving, no confusion.</li>
+          <li><strong>Persists across reload</strong> via localStorage (zustand-persist), so quitting Safari and re-opening shows the prior session history.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3>How the wiring works</h3>
+        <p class="desc">When the user-level PreToolUse hook fires for a Mode B session, the server <strong>starts tailing the session's transcript JSONL</strong> (<span class="mono">~/.claude/projects/&lt;cwd-hash&gt;/&lt;session-id&gt;.jsonl</span>) and re-emits every event as a WebSocket broadcast tagged <span class="mono">source: 'vscode'</span>.</p>
+        <ul class="facts">
+          <li>The watcher polls the JSONL at 250ms intervals — minimal latency, no FSEvents complexity.</li>
+          <li>Events broadcast: <span class="mono">vscode_session_started</span>, <span class="mono">token_delta</span>, <span class="mono">tool_use</span>, <span class="mono">tool_result</span>, plus <span class="mono">session_ended</span> on exit.</li>
+          <li>PWA routes any event with <span class="mono">source === 'vscode'</span> into <span class="mono">useVsCodeSessionsStore</span> instead of the main chat. The main Chat tab stays silent — exactly the "no smearing" guarantee that motivated this whole feature.</li>
+          <li><strong>Trusted-cwd auto-approve and observation are now separate.</strong> The hook auto-allows without phone-routing, AND the watcher still starts so you can passively watch.</li>
+        </ul>
+        <div class="callout success"><strong>Tested end-to-end with the real <span class="mono">claude</span> CLI:</strong> <span class="mono">tests/scripts/real-claude-e2e.mjs</span> spawns a real claude subprocess in a temp dir, connects to the server WS, and asserts <span class="mono">vscode_session_started</span> + <span class="mono">tool_use</span> + <span class="mono">token_delta</span> events all arrive within 10 seconds.</div>
+      </div>
+      <div class="pane-screen">
+        <div class="terminal">
+          <div class="titlebar"><span class="tb-dot r"></span><span class="tb-dot y"></span><span class="tb-dot g"></span><span class="title">terminal · real-claude e2e</span></div>
+          <div class="body" style="font-size:10px;">
+<span style="color: var(--text-muted);">$</span> node tests/scripts/real-claude-e2e.mjs<br>
+<span style="color: var(--text-muted);">[e2e]</span> mode B enabled<br>
+<span style="color: var(--text-muted);">[e2e]</span> trusted_cwds + offline policy set<br>
+<span style="color: var(--text-muted);">[e2e]</span> ws connected<br>
+<span style="color: var(--text-muted);">[e2e]</span> spawning real claude in temp project…<br>
+<span style="color: var(--success);">[e2e]</span> &lt;- ws vscode_session_started source=vscode<br>
+<span style="color: var(--success);">[e2e]</span> &lt;- ws approval_request source=vscode<br>
+<span style="color: var(--accent-500);">[e2e]</span> -&gt; auto-approved Read (toolu_01STpv…)<br>
+<span style="color: var(--success);">[e2e]</span> &lt;- ws tool_use source=vscode<br>
+<span style="color: var(--success);">[e2e]</span> &lt;- ws tool_result source=vscode<br>
+<span style="color: var(--success);">[e2e]</span> &lt;- ws token_delta source=vscode<br>
+<span style="color: var(--text-muted);">[e2e]</span> claude exited with 0 in 9929ms<br>
+<span style="color: var(--text-muted);">[e2e]</span> events received: 7<br>
+<span style="color: var(--success); font-weight:700;">[e2e] PASS</span><span style="color: var(--text-muted);">: real claude → transcript watcher → WS broadcast all working</span><br>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Multi-turn ─── -->
+<section class="flow" id="multiturn">
+  <header><span class="pill">08</span></header>
+  <h2>Multi-turn chat</h2>
+  <p class="lede">Send a second prompt and Claude remembers the first. We pass <span class="mono">--resume &lt;session_id&gt;</span> on every prompt after the first.</p>
+
+  <div class="step" style="margin-top: 48px;">
+    <div class="pane-screen">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status-clock">9:41</div>
+          <div class="content">
+            <div class="p-statusbar"><span class="dot"></span><span style="font-weight:600;">Idle</span><span style="flex:1"></span><span class="mono" style="color:var(--text-muted); font-size:9px;">claude-remote · L</span></div>
+            <div style="flex:1; overflow-y:auto;">
+              <div class="p-bubble user">List the files in /src/server</div>
+              <div class="p-bubble assistant">Sure — the server has 5 top-level files and 6 subdirectories: <span style="color:var(--text-muted); font-size: 9px;">…truncated…</span></div>
+              <div class="p-bubble user">Show me the auth folder specifically</div>
+              <div class="p-bubble assistant"><span style="color:var(--text-muted); font-size:9px;">↳ continues from prior context</span><br>From what we just listed, <span class="mono">src/server/src/auth</span> contains: pin.ts, token.ts, brute-force.ts, middleware.ts, pairing.ts. Want me to open one?</div>
+            </div>
+            <div class="p-inputbar">
+              <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+              <input placeholder="Type a message…" readonly>
+              <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">image</span>
+              <span class="iconbtn"><span class="material-symbols-outlined">arrow_upward</span></span>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+            <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+            <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+            <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+            <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pane-text">
+      <h3>How it works</h3>
+      <ul class="facts">
+        <li><strong>First prompt</strong> on a project spawns fresh; orchestrator captures the <span class="mono">session_id</span> from the CLI's init event.</li>
+        <li><strong>Subsequent prompts</strong> spawn with <span class="mono">--resume &lt;session_id&gt;</span> — Claude rehydrates the prior conversation.</li>
+        <li><strong>User Stop, project switch, or crash</strong> all clear the cache. Next prompt starts fresh.</li>
+        <li>If the CLI later rejects the resume (session expired / GC'd), the server falls back to a fresh spawn and posts a <em>"Started a fresh conversation"</em> system bubble.</li>
+      </ul>
+      <div class="callout success"><strong>History persistence:</strong> every user prompt and final assistant response is also saved to a server-side <span class="mono">messages</span> table, keyed by project. Reload the app — the thread reappears.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Crash recovery ─── -->
+<section class="flow" id="crash">
+  <header><span class="pill">09</span></header>
+  <h2>CLI crash recovery</h2>
+  <p class="lede">Two tiers: first crash within 60s is silent; second is escalated. Story 10.1 in the spec.</p>
+
+  <div class="grid-2" style="margin-top: 48px;">
+    <div class="phone" style="margin: 0 auto;">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-clock">9:41</div>
+        <div class="p-toast info">
+          <span class="material-symbols-outlined">info</span>
+          <span><strong>Reconnected — Claude was respawned</strong></span>
+        </div>
+        <div class="content">
+          <div class="p-statusbar"><span class="dot thinking"></span><span style="color: var(--warning); font-weight:600;">Thinking</span></div>
+          <div style="flex:1; overflow-y:auto;">
+            <div class="p-bubble user">Generate the migration SQL</div>
+            <div class="p-bubble assistant">Let me look at the current schema. <span style="color: var(--accent-500);">▎</span></div>
+          </div>
+          <div class="p-inputbar">
+            <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+            <input placeholder="Claude is thinking…" disabled style="opacity:0.5;">
+            <span class="iconbtn stop"><span class="material-symbols-outlined">stop</span></span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+          <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+          <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+          <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+          <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone" style="margin: 0 auto;">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-clock">9:41</div>
+        <div class="p-toast danger">
+          <span class="material-symbols-outlined">error</span>
+          <span><strong>Claude stopped responding</strong><br><span style="opacity:0.85;">Repeated crash (exit 134). Send a new prompt to retry.</span></span>
+        </div>
+        <div class="content">
+          <div class="p-statusbar"><span class="dot disconnected"></span><span style="color: var(--danger); font-weight:600;">Crashed</span></div>
+          <div style="flex:1; overflow-y:auto;">
+            <div class="p-bubble user">Generate the migration SQL</div>
+            <div class="p-bubble assistant">Let me look at the current schema.</div>
+            <div class="p-bubble system">Claude stopped responding after repeated crashes. Send a new prompt to retry.</div>
+          </div>
+          <div class="p-inputbar">
+            <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+            <input placeholder="Type a message…" readonly>
+            <span class="iconbtn"><span class="material-symbols-outlined">arrow_upward</span></span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+          <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+          <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+          <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+          <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-top: 32px;">
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">restart_alt</span> First crash — silent recovery</h4>
+      <p>The orchestrator caches your last prompt. On a non-zero CLI exit with no prior crash in the last 60s, it spawns a fresh subprocess, replays the prompt, and fires a brief "Reconnected" toast. You see Claude pick up where it left off.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">error</span> Second crash — escalate</h4>
+      <p>If another crash hits within the same 60s window, the orchestrator stops respawning and emits <span class="mono">cli_fatal_crash</span>. The phone shows a red toast + system bubble. Send any new prompt to manually retry.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Disconnect / replay ─── -->
+<section class="flow" id="disconnect">
+  <header><span class="pill">10</span></header>
+  <h2>Tunnel disconnect &amp; replay</h2>
+  <p class="lede">Phone offline? Mac keeps working. The server buffers events for 60 seconds; on reconnect we replay everything you missed.</p>
+
+  <div class="grid-2" style="margin-top:48px;">
+    <div class="phone" style="margin: 0 auto;">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-clock">9:41</div>
+        <div class="content">
+          <div class="p-statusbar"><span class="dot" style="background: var(--warning); animation: pulse 1.2s infinite;"></span><span style="font-weight:600; color: var(--warning);">Reconnecting…</span></div>
+          <div style="flex:1; overflow-y:auto;">
+            <div class="p-bubble user">Run the migration</div>
+            <div class="p-bubble assistant">Done. Migration v3 applied.</div>
+          </div>
+          <div class="p-bubble system">Reconnecting… (3s)</div>
+          <div class="p-inputbar" style="opacity:0.5;">
+            <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+            <input placeholder="Reconnecting…" disabled>
+            <span class="iconbtn"><span class="material-symbols-outlined">arrow_upward</span></span>
+          </div>
+        </div>
+        <div class="tabbar">
+          <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+          <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+          <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+          <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+          <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>What happens</h3>
+      <ul class="facts">
+        <li>Connection indicator turns amber within 1s; the client retries with exponential backoff (1s, 2s, 4s…).</li>
+        <li>After 5s without reconnect, a soft "Reconnecting…" banner appears — prior state remains readable, sending is disabled.</li>
+        <li>On reconnect, the client sends <span class="mono">last_seen_event_id</span>; server replays every event in the 60s ring buffer.</li>
+        <li>If the disconnect exceeded 60s, server returns <span class="mono">replay_unavailable</span> and the client requests a full state snapshot via "Sync now".</li>
+        <li><strong>Mac-side work never pauses.</strong> Claude keeps streaming, tools keep running, approvals stay parked. Your phone is just an I/O surface.</li>
+      </ul>
+      <div class="callout success"><strong>Pending approval during outage:</strong> if a tool call arose while you were offline, the approval card opens automatically on reconnect (as long as the 15-min timeout hasn't fired).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Git ─── -->
+<section class="flow" id="git">
+  <header><span class="pill">11</span></header>
+  <h2>Git auto-commit &amp; on-demand commit</h2>
+  <p class="lede">Git-mode projects get session-end auto-commits with Claude-generated messages. You can also commit-and-push on demand from Settings.</p>
+
+  <div class="steps" style="margin-top:48px">
+
+    <div class="step">
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="p-toast success">
+              <span class="material-symbols-outlined">check_circle</span>
+              <span><strong>Committed &amp; pushed a3f2b1c</strong><br><span style="opacity:0.85;">refactor: extract rate-limit middleware</span></span>
+            </div>
+            <div class="content">
+              <div class="p-statusbar"><span class="dot"></span><span style="font-weight:600;">Idle</span><span style="flex:1"></span><span class="mono" style="color:var(--text-muted); font-size:9px;">portfolio-site · G</span></div>
+              <div style="flex:1; overflow-y:auto;">
+                <div class="p-bubble user">Extract the rate-limit logic into its own module</div>
+                <div class="p-bubble assistant">Done. Created <span class="mono">src/middleware/rate-limit.ts</span>, updated 3 call sites, all tests pass.</div>
+              </div>
+              <div class="p-inputbar">
+                <span class="material-symbols-outlined" style="color:var(--text-muted); font-size:14px;">mic</span>
+                <input placeholder="Type a message…" readonly>
+                <span class="iconbtn"><span class="material-symbols-outlined">arrow_upward</span></span>
+              </div>
+            </div>
+            <div class="tabbar">
+              <div class="tab active"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pane-text">
+        <h3>Session-end auto-commit</h3>
+        <p class="desc">When a Mode A session ends cleanly on a Git-mode project, the orchestrator stages everything, asks Claude to summarise the diff in ≤72 chars, commits with that message, and pushes. A success toast confirms with the short sha.</p>
+        <ul class="facts">
+          <li>Triggers only on clean exit (no crash, no user-Stop).</li>
+          <li>Falls back to <span class="mono">Claude session YYYY-MM-DD HH:MM</span> if Claude's summary call fails.</li>
+        </ul>
+        <div class="callout danger"><strong>Secret-pattern guard:</strong> if any pending file matches <span class="mono">.env*</span>, <span class="mono">*.pem</span>, <span class="mono">*.key</span>, <span class="mono">*secret*</span>, or <span class="mono">*credential*</span> (case-insensitive), the commit is <em>skipped</em> entirely and you get a warning toast listing the offending paths. Resolve on the Mac before retrying.</div>
+      </div>
+    </div>
+
+    <div class="step reverse">
+      <div class="pane-text">
+        <h3>On-demand Commit &amp; Push</h3>
+        <p class="desc">In <strong>Settings</strong>, the top row shows <strong>Commit &amp; push now</strong> when the active project is Git-mode. Tap to checkpoint without waiting for session end.</p>
+        <ul class="facts">
+          <li>Same secret-pattern guard applies.</li>
+          <li>"Nothing to commit" shows an info toast — no-op.</li>
+          <li>Push failures fire a danger toast with the git error verbatim.</li>
+        </ul>
+      </div>
+      <div class="pane-screen">
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="screen">
+            <div class="status-clock">9:41</div>
+            <div class="content">
+              <div class="p-statusbar"><span class="material-symbols-outlined" style="font-size:12px;">folder</span><span style="font-weight:600;">portfolio-site</span><span class="mono" style="background:var(--surface-3); padding:0 4px; border-radius:3px; font-size:9px;">G</span></div>
+              <h1 style="font-size:14px; margin: 8px 0;">Settings</h1>
+              <div style="background:var(--surface-2); border: 1px solid rgba(255,153,0,0.4); border-radius:8px; padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+                <div style="width:24px; height:24px; border-radius:50%; background: rgba(255,153,0,0.15); display:flex; align-items:center; justify-content:center;">
+                  <span class="material-symbols-outlined" style="font-size:14px; color: var(--accent-500);">cloud_upload</span>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-size:11px; font-weight:600;">Commit &amp; push now</div>
+                  <div style="font-size:9px; color: var(--text-muted);">portfolio-site</div>
+                </div>
+              </div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">lock</span></div><span style="flex:1; font-weight:500;">Security</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">link</span></div><span style="flex:1; font-weight:500;">Connection</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">key</span></div><span style="flex:1; font-weight:500;">Git Auth</span><span class="material-symbols-outlined" style="font-size:14px; color: var(--text-muted);">chevron_right</span></div>
+              <div class="p-row"><div class="ico"><span class="material-symbols-outlined">code</span></div><span style="flex:1; font-weight:500;">Sessions &amp; VS Code</span><span class="p-pillbadge ok">VS Code: On</span></div>
+            </div>
+            <div class="tabbar">
+              <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+              <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+              <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+              <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+              <div class="tab active"><span class="material-symbols-outlined">tune</span>Settings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── Push notifications ─── -->
+<section class="flow" id="notif">
+  <header><span class="pill">12</span></header>
+  <h2>Push notifications</h2>
+  <p class="lede">Approval needed while the app is backgrounded? You'll get a tap-to-resolve push within ~3 seconds.</p>
+
+  <div class="grid-2" style="margin-top:48px;">
+    <div class="phone" style="margin: 0 auto;">
+      <div class="notch"></div>
+      <div class="screen" style="background: linear-gradient(180deg, #232730 0%, #131722 100%);">
+        <div class="status-clock" style="color: white;">9:41</div>
+        <div style="padding: 60px 14px 0;">
+          <div style="background: rgba(40,45,58,0.92); backdrop-filter: blur(20px); border-radius: 14px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <div style="display:flex; align-items:flex-start; gap:8px;">
+              <div style="width:24px; height:24px; border-radius:6px; background: var(--accent-500); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <span class="material-symbols-outlined" style="font-size:14px; color: var(--text-on-accent);">notifications_active</span>
+              </div>
+              <div style="flex:1;">
+                <div style="font-size: 10px; color: rgba(255,255,255,0.5); margin-bottom:1px; display:flex; justify-content:space-between;"><span style="font-weight:600;">Claude Remote</span><span>now</span></div>
+                <div style="font-size: 11px; color: white; font-weight: 600;">Approval needed (VS Code) — Bash</div>
+                <div style="font-size: 10px; color: rgba(255,255,255,0.7); margin-top:1px;">rm -rf node_modules/.cache</div>
+              </div>
+            </div>
+          </div>
+          <p style="text-align:center; color: rgba(255,255,255,0.5); font-size: 9px; margin-top: 60px;">Lock screen · 9:41 AM</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Lock-screen push</h3>
+      <p style="color: var(--text-secondary); font-size: 14px;">Tap the notification → app deep-links straight to the approval card. From iPhone lock screen to Approve takes about 4 seconds.</p>
+      <ul class="facts">
+        <li>Title prefixes "(VS Code)" when the source is Mode B.</li>
+        <li>Body shows the truncated tool input (first 120 chars).</li>
+        <li>Push topic is keyed to the tool_use_id — late-arriving redundant pushes are coalesced by the OS.</li>
+        <li>If a phone is already in foreground and connected, no push fires — the overlay handles it.</li>
+      </ul>
+      <div class="callout"><strong>iOS install required:</strong> Web Push on iOS Safari only works after you install the PWA to your Home Screen (iOS 16.4+). The app shows a persistent install banner until you do so.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Settings ─── -->
+<section class="flow" id="settings">
+  <header><span class="pill">13</span></header>
+  <h2>Settings — every sub-screen</h2>
+  <p class="lede">Six sub-screens, each focused on one concern.</p>
+
+  <div class="grid-3" style="margin-top:48px;">
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">lock</span> Security</h4>
+      <p>Change your local PIN. View the access log — recent connection attempts with masked IPs and timestamps so you can spot probes.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">link</span> Connection</h4>
+      <p>Current tunnel URL with Copy button. Round-trip latency indicator. Re-test reachability on demand.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">key</span> Git Auth</h4>
+      <p>SSH or PAT — what's currently in use. "Test connection" runs <span class="mono">ssh -T git@github.com</span> or <span class="mono">gh auth status</span>.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">code</span> Sessions &amp; VS Code</h4>
+      <p>Mode B toggle, trusted-cwd allowlist, default offline policy, approval timeout picker (5 / 15 / 30 / 60 min / Never).</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">notifications</span> Notifications</h4>
+      <p>Push permission status, re-subscribe button if denied, test-push for debugging delivery.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">palette</span> Appearance</h4>
+      <p>Three themes: Dark (default), Light, Liquid Glass. Auto follows system.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Security ─── -->
+<section class="flow" id="security">
+  <header><span class="pill">14</span></header>
+  <h2>Security — defense in depth</h2>
+  <p class="lede">Six layers. Cloudflare Access (Layer 1) is the single most impactful one.</p>
+
+  <div class="grid-2" style="margin-top:48px;">
+    <div class="ref-card">
+      <h4>Layer 1 — Cloudflare Access</h4>
+      <p>Gate the tunnel URL with Google SSO at Cloudflare's edge. <strong>Only your Google identity</strong> can reach the server. Strangers see a Google login page, not your Mac. Free up to 50 users. 10-minute dashboard setup — see <span class="mono">docs/cloudflare-access-setup.md</span>.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Layer 2 — Pairing code</h4>
+      <p>Trust is established by a one-time code shown only on your Mac terminal. The phone redeems it; the server issues a long-lived device token. No PIN ever flows over the network.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Layer 3 — Short-lived tokens + refresh</h4>
+      <p>Session tokens expire after 4 hours; the PWA silently calls <span class="mono">/api/auth/refresh</span> at the halfway mark. A stolen token has limited useful life.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Layer 4 — Audit log</h4>
+      <p>Every auth attempt (success, fail, locked) is recorded with a masked IP. Surfaced in Settings → Security as a scrollable list.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Layer 5 — WS rate limit</h4>
+      <p>Max 3 concurrent WebSocket connections per IP. Above that, 429.</p>
+    </div>
+    <div class="ref-card">
+      <h4>Layer 6 — Local PIN</h4>
+      <p>4-digit PIN on the phone. Stored only as a salted SHA-256 hash in IndexedDB. Verified locally; never sent to the server. Acts as the phone's app-UI lock.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Sign out ─── -->
+<section class="flow" id="signout">
+  <header><span class="pill">15</span></header>
+  <h2>Disconnect &amp; sign out</h2>
+  <p class="lede">Bottom of the Settings screen. Confirmation dialog prevents accidental sign-out.</p>
+
+  <div class="step" style="margin-top:48px;">
+    <div class="pane-screen">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="status-clock">9:41</div>
+          <div class="content">
+            <div class="p-statusbar"><span class="material-symbols-outlined" style="font-size:12px;">folder</span><span style="font-weight:600;">claude-remote</span><span class="mono" style="background:var(--surface-3); padding:0 4px; border-radius:3px; font-size:9px;">L</span></div>
+            <h1 style="font-size:14px; margin: 8px 0;">Settings</h1>
+            <div class="p-row"><div class="ico"><span class="material-symbols-outlined">lock</span></div><span style="flex:1; font-weight:500;">Security</span></div>
+            <div class="p-row"><div class="ico"><span class="material-symbols-outlined">link</span></div><span style="flex:1; font-weight:500;">Connection</span></div>
+            <div style="background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.4); border-radius:8px; padding: 10px; margin-top: 12px;">
+              <p style="font-size: 11px; font-weight:600; color: var(--danger); margin: 0 0 4px;">Sign out of Claude Remote?</p>
+              <p style="font-size: 9px; color: var(--text-muted); margin: 0 0 8px;">This clears the device token, removes the push subscription, and wipes the local PIN. You'll re-pair from the Mac terminal to come back.</p>
+              <div style="display: flex; gap: 6px;">
+                <button class="p-btn secondary">Cancel</button>
+                <button class="p-btn danger">Sign out</button>
+              </div>
+            </div>
+          </div>
+          <div class="tabbar">
+            <div class="tab"><span class="material-symbols-outlined">chat</span>Chat</div>
+            <div class="tab"><span class="material-symbols-outlined">list_alt</span>Feed</div>
+            <div class="tab"><span class="material-symbols-outlined">folder</span>Files</div>
+            <div class="tab"><span class="material-symbols-outlined">layers</span>Projects</div>
+            <div class="tab active"><span class="material-symbols-outlined">tune</span>Settings</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pane-text">
+      <h3>What gets cleared</h3>
+      <ul class="facts">
+        <li>Server-side session token → invalidated via <span class="mono">/api/auth/logout</span> (added to blocklist).</li>
+        <li>Push subscription → unsubscribed both server-side and via browser's PushManager.</li>
+        <li>Local PIN hash → cleared from IndexedDB.</li>
+        <li>Auth localStorage → wiped (tunnel URL, token, expiry).</li>
+        <li>WebSocket → closed.</li>
+      </ul>
+      <div class="callout"><strong>To come back:</strong> re-pair from the Mac terminal banner. Your projects, conversation history, and Git credentials on the Mac side are untouched.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Error states ─── -->
+<section class="flow" id="errors">
+  <header><span class="pill">16</span></header>
+  <h2>Error states — visual reference</h2>
+  <p class="lede">Every state you might see and what to do about it.</p>
+
+  <div class="grid-2" style="margin-top: 48px;">
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--warning);">warning</span> Reconnecting…</h4>
+      <p>Soft overlay after a 5s WS gap. Prior state still readable. Sending disabled. Mac-side work continues uninterrupted.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--danger);">cloud_off</span> Server unreachable</h4>
+      <p>Hard overlay after &gt;30s. Tap Retry, Check tunnel, or Edit URL to recover.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--danger);">error</span> Claude stopped responding</h4>
+      <p>Two crashes within 60s. Danger toast + system bubble. Send a new prompt to retry; session_id is reset.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--warning);">block</span> Auto-commit skipped</h4>
+      <p>Secret-pattern file detected. Warning toast lists offending paths. Resolve on Mac before committing.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--warning);">timer_off</span> Approval timed out</h4>
+      <p>15 min default. Server auto-applies your offline policy (deny/allow/prompt-locally). Push tells you what happened.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--danger);">lock</span> Locked</h4>
+      <p>5+ wrong PIN attempts in 60s → exponential backoff (30s → 60s → 2m → 5m → 15m → 1h). The unlock screen counts down.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--danger);">attach_money</span> Billing model violation</h4>
+      <p>Server detected an API-key-billed CLI invocation. Subprocess killed immediately. Fatal — the only fix is to ensure <span class="mono">~/.claude/</span> is OAuth-only.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined" style="color: var(--info);">install_mobile</span> Install required (iOS)</h4>
+      <p>Persistent banner on iOS Safari until installed to Home Screen. Push won't work otherwise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── Shortcuts ─── -->
+<section class="flow" id="shortcuts">
+  <header><span class="pill">17</span></header>
+  <h2>Shortcuts &amp; tips</h2>
+
+  <div class="grid-2" style="margin-top: 48px;">
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">mic</span> Voice input</h4>
+      <p>Tap the mic in the InputBar. Live transcription via the browser's SpeechRecognition API. Tap again to stop.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">image</span> Image attach</h4>
+      <p>Tap the image icon → take a photo or pick from library. Downscaled to ≤4MB JPEG, sent with the next prompt.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">content_copy</span> Copy file / Copy path</h4>
+      <p>In the File Viewer, two buttons at the bottom. Useful for pasting context into a follow-up Claude prompt.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">stop_circle</span> Stop button</h4>
+      <p>While Claude is active, the InputBar's send arrow becomes a red Stop. Tap to send SIGTERM to the subprocess. Resume-cache is also cleared so the next prompt is fresh.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">history</span> Output Feed tab</h4>
+      <p>Chronological log of every tool call across sessions. Tap an entry to see full input/result. Helpful for diagnosing what Claude has been doing on your behalf.</p>
+    </div>
+    <div class="ref-card">
+      <h4><span class="material-symbols-outlined">refresh</span> Pull-to-refresh</h4>
+      <p>Files and Projects tabs support pull-to-refresh to re-fetch.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Remote Claude (VS Code edition) · v0.7.0 · MIT licensed<br>
+  Built by <a href="https://www.ishdeepsahni.com" style="color: var(--accent-500);">Ishdeep S Sahni</a> · See also: <a href="README.md" style="color: var(--accent-500);">README</a> · <a href="SETUP.md" style="color: var(--accent-500);">SETUP</a> · <a href="docs/cloudflare-tunnel-setup.md" style="color: var(--accent-500);">Cloudflare tunnel setup</a> · <a href="docs/cloudflare-access-setup.md" style="color: var(--accent-500);">Access setup</a>
+</footer>
+
+</body>
+</html>

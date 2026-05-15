@@ -1,0 +1,20 @@
+# Cloudflare Tunnel config for claude-remote
+# Copy to ~/.cloudflared/config.yml after replacing <TUNNEL_ID>, <HOSTNAME>, and credentials-file path.
+# See docs/deployment.md for full setup walkthrough.
+
+tunnel: <TUNNEL_ID>
+credentials-file: /Users/<USER>/.cloudflared/<TUNNEL_ID>.json
+
+# Optional: enable autoupdate of cloudflared binary on this machine
+# autoupdate-freq: 24h
+
+ingress:
+  - hostname: <HOSTNAME>           # e.g. claude-remote.yourdomain.com
+    service: http://localhost:4000  # must match AppConfig.ws_port (default 4000)
+    originRequest:
+      # Cloudflare Tunnel handles WebSocket upgrades natively; no extra config needed.
+      noTLSVerify: true             # origin is plain HTTP on localhost
+      connectTimeout: 30s
+      keepAliveConnections: 5
+      keepAliveTimeout: 90s
+  - service: http_status:404
