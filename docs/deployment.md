@@ -199,7 +199,7 @@ pmset -g assertions
 
 ### Detecting sleep events anyway
 
-Even with these protections, the heartbeat in `src/server/src/sleep-guard.ts` will detect drift >30s and emit a `session_resumed_after_sleep` WS event. The phone UI shows a "Mac woke up" overlay (mock at `claude-remote-screen-mocks.html`).
+Even with these protections, the heartbeat in `src/server/src/sleep-guard.ts` will detect drift >30s and emit a `session_resumed_after_sleep` WS event. The phone UI shows a "Mac woke up" overlay.
 
 ---
 

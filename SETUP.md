@@ -90,8 +90,6 @@ npx playwright test --headed
 | `scripts/` | `start-tunnel.sh` + `stop-tunnel.sh` |
 | `docs/` | Cloudflare tunnel + Access + push notification setup guides |
 | `claude-remote-user-guide.html` | End-user walkthrough — install + first-run + day-to-day usage |
-| `claude-remote-design-system.html` | Visual design tokens reference |
-| `claude-remote-screen-mocks.html` | UI mocks for every screen |
 | `.claude/commands/` | Slash commands for Claude Code users |
 | `tests/` | Playwright e2e + node test scripts |
 
